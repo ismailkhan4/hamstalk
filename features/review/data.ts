@@ -19,7 +19,7 @@ type Supabase = Awaited<ReturnType<typeof createClient>>
 
 export type ReviewCard = {
   itemKey: string
-  article: "der" | "die" | "das" | null
+  article: string | null
   word: string
   native: string
   exampleTarget: string | null
@@ -32,7 +32,7 @@ export type ReviewCard = {
 
 const rowSchema = z.object({
   item_key: z.string(),
-  article: z.enum(["der", "die", "das"]).nullable(),
+  article: z.string().nullable(),
   word: z.string(),
   en: z.string(),
   example_de: z.string().nullable(),

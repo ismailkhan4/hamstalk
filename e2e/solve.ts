@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test"
 
-import { ACTIVE_COURSE } from "@/content/courses"
+import { ACTIVE_COURSE, type Course } from "@/content/courses"
 import {
   personalise,
   type Exercise,
@@ -102,8 +102,12 @@ export async function openLesson(page: Page, lessonId: string) {
 }
 
 /** The end screen: "Lektion geschafft!", or "Wiederholung geschafft!" after a unit review. */
-export async function expectLessonDone(page: Page, kind: Lesson["kind"]) {
-  const { lessonDone, reviewDone } = ACTIVE_COURSE.phrases
+export async function expectLessonDone(
+  page: Page,
+  kind: Lesson["kind"],
+  course: Course = ACTIVE_COURSE
+) {
+  const { lessonDone, reviewDone } = course.phrases
   await expect(
     page.getByRole("heading", {
       level: 1,

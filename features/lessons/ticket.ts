@@ -3,7 +3,7 @@
  * Unknown ids fall back to the id itself, so a ticket always has a label.
  */
 export function ticketId(lessonId: string) {
-  const match = /^a1-u(\d+)-(?:l(\d+)|(review))$/.exec(lessonId)
+  const match = /^(?:[a-z]{2}-)?a1-u(\d+)-(?:l(\d+)|(review))$/.exec(lessonId)
   if (!match) return lessonId.toUpperCase()
   const [, unit, lesson, review] = match
   return `HAMS-${unit}${review ? "99" : lesson!.padStart(2, "0")}`

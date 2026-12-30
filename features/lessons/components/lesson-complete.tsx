@@ -1,6 +1,6 @@
 "use client"
 
-import { ACTIVE_COURSE, TARGET_LANG } from "@/content/courses"
+import { useCourse } from "@/content/courses/context"
 import {
   Check as CheckIcon,
   CircleCheck,
@@ -94,6 +94,7 @@ export function LessonComplete({
   reminderPrompt,
   practice,
 }: LessonCompleteProps) {
+  const course = useCourse()
   const review = lesson.kind === "review"
   const perfect = summary.graded > 0 && summary.firstTry === summary.graded
   const accuracy =
@@ -149,13 +150,11 @@ export function LessonComplete({
         </p>
         {/* Entrances are CSS, so reduced motion applies from the first paint, before any script. */}
         <h1
-          lang={TARGET_LANG}
+          lang={course.lang}
           style={{ animationDelay: "150ms" }}
           className="mt-3 font-display text-[clamp(36px,6vw,52px)] leading-tight font-semibold text-primary-text motion-safe:animate-rise"
         >
-          {review
-            ? ACTIVE_COURSE.phrases.reviewDone
-            : ACTIVE_COURSE.phrases.lessonDone}
+          {review ? course.phrases.reviewDone : course.phrases.lessonDone}
         </h1>
         <p className="mt-1 text-lg font-semibold text-secondary-text">
           {practice
@@ -204,7 +203,8 @@ export function LessonComplete({
           {perfect && (
             <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-reward px-2.5 py-0.5 text-xs font-extrabold text-reward-foreground">
               <Star aria-hidden="true" className="size-3.5 fill-current" />
-              <span lang={TARGET_LANG}>Perfekt!</span> No changes requested
+              <span lang={course.lang}>{course.phrases.perfect}</span> No
+              changes requested
             </span>
           )}
         </header>
@@ -417,7 +417,7 @@ export function LessonComplete({
               <p className="text-xs text-muted-foreground">{upNext.kicker}</p>
               <p
                 className="font-semibold"
-                lang={upNext.titleInTarget ? TARGET_LANG : undefined}
+                lang={upNext.titleInTarget ? course.lang : undefined}
               >
                 {upNext.title}
               </p>

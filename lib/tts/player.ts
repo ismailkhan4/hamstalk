@@ -1,5 +1,7 @@
 "use client"
 
+import type { Course } from "@/content/courses"
+
 import {
   audioPath,
   publicAudioUrl,
@@ -27,20 +29,21 @@ function playUrl(url: string) {
  * voices set up, signed out, over a limit), so the caller can fall back to the browser's voice.
  */
 export async function playRecorded(
+  course: Course,
   text: string,
   speaker: string | null | undefined,
   speed: Speed
 ) {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-  if (!supabaseUrl || !recordedSpeechEnabled()) return false
-  const path = await audioPath(text, speaker, speed)
+  if (!supabaseUrl || !recordedSpeechEnabled(course)) return false
+  const path = await audioPath(course, text, speaker, speed)
   if (!path) return false
   if (await playUrl(publicAudioUrl(supabaseUrl, path))) return true
 
   const response = await fetch("/api/tts", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ text, speaker, speed }),
+    body: JSON.stringify({ course: course.id, text, speaker, speed }),
   }).catch(() => null)
   if (!response?.ok) return false
   const { url } = (await response.json()) as { url?: string }

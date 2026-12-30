@@ -25,7 +25,7 @@ export type AnalyticsEvents = {
     xp: number
     exercises: number
     first_try: number
-    source: "pool" | "registry"
+    source: "content" | "pool" | "registry"
   }
   /** Sent by the server when a day's XP first passes the streak threshold. */
   streak_extended: {

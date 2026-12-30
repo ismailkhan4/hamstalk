@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server"
 import { z } from "zod"
 
+import { ACTIVE_COURSE, COURSES } from "@/content/courses"
 import { getPublicEnv } from "@/lib/env"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { createClient } from "@/lib/supabase/server"
@@ -16,6 +17,8 @@ import {
 import { synthesize } from "@/lib/tts/elevenlabs"
 
 const input = z.object({
+  // Pages opened before courses existed don't send one.
+  course: z.enum(Object.keys(COURSES)).default(ACTIVE_COURSE.id),
   text: z.string().min(1).max(MAX_TTS_CHARS),
   speaker: z.string().max(16).nullish(),
   speed: z.enum(Object.keys(SPEEDS) as ["normal", "slow"]),
@@ -35,8 +38,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "invalid" }, { status: 400 })
   const text = normaliseText(parsed.data.text)
   const { speaker, speed } = parsed.data
-  const path = await audioPath(text, speaker, speed)
-  const voice = voiceIdFor(speaker)
+  const course = COURSES[parsed.data.course]!
+  const path = await audioPath(course, text, speaker, speed)
+  const voice = voiceIdFor(course, speaker)
   if (!path || !voice)
     return NextResponse.json({ error: "no-voice" }, { status: 404 })
 

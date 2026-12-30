@@ -1,4 +1,6 @@
-import { ACTIVE_COURSE, TARGET_LANG } from "@/content/courses"
+"use client"
+
+import { useCourse } from "@/content/courses/context"
 import { cn } from "@/lib/utils"
 
 import { AKKU_MAX } from "../model"
@@ -9,6 +11,7 @@ import { AkkuMeter } from "./akku-meter"
  * remounts the badge, so it shakes once per drop.
  */
 export function AkkuBadge({ akku, drains }: { akku: number; drains: number }) {
+  const course = useCourse()
   return (
     <span
       key={drains}
@@ -22,7 +25,7 @@ export function AkkuBadge({ akku, drains }: { akku: number; drains: number }) {
       <AkkuMeter akku={akku} size="md" />
       <span aria-hidden="true">{akku}</span>
       <span className="sr-only">
-        <span lang={TARGET_LANG}>{ACTIVE_COURSE.phrases.akku}</span>: {akku} of{" "}
+        <span lang={course.lang}>{course.phrases.akku}</span>: {akku} of{" "}
         {AKKU_MAX} bars left
       </span>
     </span>

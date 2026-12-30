@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation"
 import { useCallback, useEffect, useRef, useState } from "react"
 
-import { TARGET_LANG } from "@/content/courses"
+import { courseOf, type Course } from "@/content/courses"
+import { CourseProvider } from "@/content/courses/context"
 import { Alert } from "@/components/feedback/alert"
 import { FocusHeader } from "@/components/learning/focus-header"
 import { Button } from "@/components/ui/button"
@@ -40,7 +41,7 @@ import {
   type SessionState,
 } from "../engine/session"
 import { TriesProvider } from "../engine/tries-context"
-import { isGraded, type Lesson } from "../schema"
+import { exerciseKeyAt, isGraded, type Lesson } from "../schema"
 import { ticketId } from "../ticket"
 import { BuildView } from "./build-view"
 import { TranslateView } from "./translate-view"
@@ -88,6 +89,8 @@ export type LessonActions = {
 
 export type LessonRunnerProps = {
   lesson: Lesson
+  /** The course being learned. Left out, it follows from the lesson's id. */
+  course?: Course
   kicker: string
   learner: Learner
   initial: { step: number; outcomes: Outcome[]; savedPhraseKeys: string[] }
@@ -117,8 +120,19 @@ type Phase = "intro" | "exercise" | "empty" | "complete"
 
 const RECHARGE_PRICE = SHOP.find((item) => item.id === "recharge")?.price ?? 0
 
-export function LessonRunner({
+/** Plays a lesson. Everything inside speaks the lesson's language. */
+export function LessonRunner({ course, ...props }: LessonRunnerProps) {
+  const taught = course ?? courseOf(props.lesson.id)
+  return (
+    <CourseProvider course={taught}>
+      <Runner {...props} course={taught} />
+    </CourseProvider>
+  )
+}
+
+function Runner({
   lesson,
+  course,
   kicker,
   learner,
   initial,
@@ -132,7 +146,7 @@ export function LessonRunner({
   reminderPrompt,
   tries = 2,
   practice,
-}: LessonRunnerProps) {
+}: LessonRunnerProps & { course: Course }) {
   const router = useRouter()
   const savedOutcomes = replay ? [] : initial.outcomes
   const hasSavedPlace =
@@ -246,7 +260,7 @@ export function LessonRunner({
     if (next === combo) return
     setCombo(next)
     setBestCombo((best) => Math.max(best, next))
-    const reached = comboMilestone(next)
+    const reached = comboMilestone(next, course.phrases)
     if (!reached) return
     setMilestone(reached)
     playFeedback("combo")
@@ -351,7 +365,7 @@ export function LessonRunner({
           onClose={() => router.push(exitHref)}
           ticket={ticketId(lesson.id)}
           title={lesson.title}
-          titleLang={lesson.titleInTarget ? TARGET_LANG : undefined}
+          titleLang={lesson.titleInTarget ? course.lang : undefined}
         />
         <LessonIntro
           lesson={lesson}
@@ -375,7 +389,7 @@ export function LessonRunner({
           onClose={() => router.push(exitHref)}
           ticket={ticketId(lesson.id)}
           title={lesson.title}
-          titleLang={lesson.titleInTarget ? TARGET_LANG : undefined}
+          titleLang={lesson.titleInTarget ? course.lang : undefined}
           progress={progress}
           status={<AkkuBadge akku={akku.bars} drains={drains} />}
         />
@@ -399,7 +413,7 @@ export function LessonRunner({
           onClose={() => router.push(exitHref)}
           ticket={ticketId(lesson.id)}
           title={lesson.title}
-          titleLang={lesson.titleInTarget ? TARGET_LANG : undefined}
+          titleLang={lesson.titleInTarget ? course.lang : undefined}
           progress={progress}
         />
         <LessonComplete
@@ -423,7 +437,13 @@ export function LessonRunner({
     )
   }
 
-  const common = { index, learner, lessonId: lesson.id, onMiss }
+  const common = {
+    index,
+    exerciseKey: exerciseKeyAt(lesson, index),
+    learner,
+    lessonId: lesson.id,
+    onMiss,
+  }
 
   return (
     <TriesProvider tries={tries}>
@@ -433,7 +453,7 @@ export function LessonRunner({
           onClose={() => setExitOpen(true)}
           ticket={ticketId(lesson.id)}
           title={lesson.title}
-          titleLang={lesson.titleInTarget ? TARGET_LANG : undefined}
+          titleLang={lesson.titleInTarget ? course.lang : undefined}
           progress={progress}
           combo={combo}
           status={

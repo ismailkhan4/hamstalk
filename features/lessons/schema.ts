@@ -1,6 +1,9 @@
 import { z } from "zod"
 
-const person = z.enum(["lf", "jk", "ao", "aw", "mb", "bk", "cm", "me"])
+/** A character of one of the course's stories, or "me" for the learner. Checked against the course on import. */
+const person = z.string().regex(/^[a-z]{2,16}$/)
+/** One of the course's articles, checked the same way. */
+const article = z.string().min(1).max(8)
 
 const voice = z.object({
   person,
@@ -65,7 +68,7 @@ const discoverLine = z.object({
   saveKey: z.string().optional(),
   topic: z.string().optional(),
   example: z.object({ target: z.string(), native: z.string() }).optional(),
-  article: z.enum(["der", "die", "das"]).optional(),
+  article: article.optional(),
 })
 
 export const discoverExercise = z.object({
@@ -196,7 +199,7 @@ export const speakExercise = z.object({
   target: z.string().min(1),
   native: z.string().min(1),
   /** Who says it in the recording (an avatar id); the narrator when unset. */
-  speaker: person.exclude(["me"]).optional(),
+  speaker: person.refine((id) => id !== "me").optional(),
   /** Other ways of saying it that also count, e.g. "Tschüs" for "Tschüss". */
   accept: z.array(z.string().min(1)).default([]),
   feedback: z.object({ right: z.string(), wrong: z.string() }),
@@ -243,38 +246,58 @@ export const exerciseSchema = z.discriminatedUnion("type", [
 ])
 
 const vocabularyEntry = z.object({
-  article: z.enum(["der", "die", "das"]).optional(),
+  article: article.optional(),
   word: z.string().min(1),
   native: z.string().min(1),
   example: z.object({ target: z.string(), native: z.string() }),
 })
 
-export const lessonSchema = z.object({
-  id: z.string().regex(/^[a-z0-9-]{3,64}$/),
-  kind: z.enum(["lesson", "review"]),
-  title: z.string(),
-  titleInTarget: z.boolean(),
-  titleEn: z.string(),
-  goal: z.string(),
-  minutes: z.number().int().positive(),
-  xp: z.number().int().positive(),
-  focus: z.string(),
-  intro: z.object({
-    speaker: z.object({ person, initials: z.string() }),
-    target: z.string(),
-    native: z.string(),
-  }),
-  phrases: z.array(z.string()),
-  vocabulary: z.array(vocabularyEntry),
-  practised: z.array(z.string()),
-  canDo: z.array(z.string()),
-  exercises: z.array(exerciseSchema).min(1).max(12),
-  revisitedLessons: z
-    .array(
-      z.object({ lessonId: z.string(), label: z.string(), title: z.string() })
+export const lessonSchema = z
+  .object({
+    id: z.string().regex(/^[a-z0-9-]{3,64}$/),
+    kind: z.enum(["lesson", "review"]),
+    title: z.string(),
+    titleInTarget: z.boolean(),
+    titleEn: z.string(),
+    goal: z.string(),
+    minutes: z.number().int().positive(),
+    xp: z.number().int().positive(),
+    focus: z.string(),
+    intro: z.object({
+      speaker: z.object({ person, initials: z.string() }),
+      target: z.string(),
+      native: z.string(),
+    }),
+    phrases: z.array(z.string()),
+    vocabulary: z.array(vocabularyEntry),
+    practised: z.array(z.string()),
+    canDo: z.array(z.string()),
+    exercises: z.array(exerciseSchema).min(1).max(12),
+    /**
+     * Each exercise's permanent number, in the same order. Saved mistakes point at it, so it stays
+     * with the exercise when others are inserted or moved. Unset for lessons in code, where it is the
+     * exercise's position.
+     */
+    exerciseKeys: z.array(z.number().int().min(0).max(999)).optional(),
+    revisitedLessons: z
+      .array(
+        z.object({ lessonId: z.string(), label: z.string(), title: z.string() })
+      )
+      .optional(),
+  })
+  .superRefine((lesson, ctx) => {
+    const keys = lesson.exerciseKeys
+    if (!keys) return
+    if (
+      keys.length !== lesson.exercises.length ||
+      new Set(keys).size !== keys.length
     )
-    .optional(),
-})
+      ctx.addIssue({
+        code: "custom",
+        path: ["exerciseKeys"],
+        message: "Every exercise needs its own number.",
+      })
+  })
 
 export type Voice = z.infer<typeof voice>
 export type DiscoverExercise = z.infer<typeof discoverExercise>
@@ -296,6 +319,23 @@ export type GradedExercise =
   | ConversationExercise
   | TranslateExercise
   | SpeakExercise
+
+/** The permanent number of the exercise at a position (see exerciseKeys). */
+export function exerciseKeyAt(
+  lesson: Pick<Lesson, "exerciseKeys">,
+  index: number
+) {
+  return lesson.exerciseKeys?.[index] ?? index
+}
+
+/** The exercise with a permanent number, or null when the lesson no longer has it. */
+export function exerciseByKey(
+  lesson: Pick<Lesson, "exerciseKeys" | "exercises">,
+  key: number
+) {
+  const index = lesson.exerciseKeys ? lesson.exerciseKeys.indexOf(key) : key
+  return lesson.exercises[index] ?? null
+}
 
 export function isGraded(exercise: Exercise): exercise is GradedExercise {
   return exercise.type !== "discover" && exercise.type !== "tip"

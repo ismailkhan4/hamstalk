@@ -1,4 +1,4 @@
-import { ACTIVE_COURSE } from "@/content/courses"
+import type { Course } from "@/content/courses"
 
 /**
  * In-lesson combos: answers right first time in a row. Only graded exercises count: reading a
@@ -24,7 +24,7 @@ export type ComboMilestone = { count: number; cheer: string }
 /** The combos worth shouting about, with a cheer in the course's language that grows with them. */
 export function comboMilestone(
   count: number,
-  phrases = ACTIVE_COURSE.phrases
+  phrases: Course["phrases"]
 ): ComboMilestone | null {
   if (count === 3 || count === 5 || count === 7)
     return { count, cheer: phrases.combo[count] }

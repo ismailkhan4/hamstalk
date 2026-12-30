@@ -7,7 +7,7 @@ import type { ComboMilestone } from "./combo"
 import { Mascot } from "./mascot"
 import { useLessMotion } from "./use-less-motion"
 
-import { TARGET_LANG } from "@/content/courses"
+import { useCourse } from "@/content/courses/context"
 
 /**
  * A combo milestone, delivered like a CI notification: the build is green, here's how many checks
@@ -18,6 +18,7 @@ export function ComboToast({
 }: {
   milestone: ComboMilestone | null
 }) {
+  const course = useCourse()
   const still = useLessMotion()
   return (
     <div
@@ -51,7 +52,7 @@ export function ComboToast({
               </p>
               <p className="mt-0.5 font-display text-lg font-semibold">
                 {milestone.count} green checks ·{" "}
-                <span lang={TARGET_LANG}>{milestone.cheer}</span>
+                <span lang={course.lang}>{milestone.cheer}</span>
               </p>
             </div>
             <span aria-hidden="true" className="flex gap-0.5 self-end pb-1">

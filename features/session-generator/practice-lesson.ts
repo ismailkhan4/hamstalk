@@ -1,6 +1,6 @@
 import { getLesson } from "@/content/courses/de/lessons/registry"
 import { conceptTag } from "@/features/lessons/pool/records"
-import { isGraded, type Lesson } from "@/features/lessons/schema"
+import { exerciseKeyAt, isGraded, type Lesson } from "@/features/lessons/schema"
 
 import type { Candidate, Picked, PracticeKind } from "./generate"
 
@@ -13,9 +13,9 @@ export function registryCandidates(lessonIds: readonly string[]): Candidate[] {
       isGraded(exercise)
         ? [
             {
-              key: `${lessonId}:${position}`,
+              key: `${lessonId}:${exerciseKeyAt(lesson, position)}`,
               lessonId,
-              unitId: lessonId.split("-").slice(0, 2).join("-"),
+              unitId: lessonId.replace(/-(?:l\d+|review)$/, ""),
               conceptTag: conceptTag(lessonId, exercise),
               difficulty: 1000,
               exercise,

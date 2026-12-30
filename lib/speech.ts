@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useSyncExternalStore } from "react"
 
-import { ACTIVE_COURSE } from "@/content/courses"
+import type { Course } from "@/content/courses"
+import { useCourse } from "@/content/courses/context"
 
 export type SpeechStatus = "checking" | "ready" | "unavailable"
 
@@ -16,8 +17,7 @@ function synth() {
 }
 
 /** A voice for the course's language: a local one for its main locale if there is one. */
-function targetVoice() {
-  const { lang, locale } = ACTIVE_COURSE
+function targetVoice({ lang, locale }: Course) {
   const matching = (synth()?.getVoices() ?? []).filter((voice) =>
     voice.lang.toLowerCase().startsWith(lang)
   )
@@ -43,40 +43,44 @@ function subscribe(onChange: () => void) {
   }
 }
 
-function getStatus(): SpeechStatus {
+function getStatus(course: Course): SpeechStatus {
   if (!synth()) return "unavailable"
-  if (targetVoice()) return "ready"
+  if (targetVoice(course)) return "ready"
   return waitedForVoices ? "unavailable" : "checking"
 }
 
 /**
- * German speech from the browser's own voices. No recordings exist yet, so when no German voice is
- * installed the status is "unavailable" and callers offer the transcript instead of pretending to play.
+ * Speech in the course's language from the browser's own voices. When no such voice is installed
+ * the status is "unavailable" and callers offer the transcript instead of pretending to play.
  */
-export function useGermanSpeech() {
+export function useCourseSpeech() {
+  const course = useCourse()
   const status = useSyncExternalStore(
     subscribe,
-    getStatus,
+    () => getStatus(course),
     () => "checking" as const
   )
 
   useEffect(() => () => synth()?.cancel(), [])
 
-  const speak = useCallback((text: string, rate = 1) => {
-    const speech = synth()
-    const voice = targetVoice()
-    if (!speech || !voice) return Promise.resolve(false)
-    speech.cancel()
-    return new Promise<boolean>((resolve) => {
-      const utterance = new SpeechSynthesisUtterance(text)
-      utterance.voice = voice
-      utterance.lang = voice.lang
-      utterance.rate = rate
-      utterance.onend = () => resolve(true)
-      utterance.onerror = () => resolve(false)
-      speech.speak(utterance)
-    })
-  }, [])
+  const speak = useCallback(
+    (text: string, rate = 1) => {
+      const speech = synth()
+      const voice = targetVoice(course)
+      if (!speech || !voice) return Promise.resolve(false)
+      speech.cancel()
+      return new Promise<boolean>((resolve) => {
+        const utterance = new SpeechSynthesisUtterance(text)
+        utterance.voice = voice
+        utterance.lang = voice.lang
+        utterance.rate = rate
+        utterance.onend = () => resolve(true)
+        utterance.onerror = () => resolve(false)
+        speech.speak(utterance)
+      })
+    },
+    [course]
+  )
 
   const stop = useCallback(() => synth()?.cancel(), [])
 

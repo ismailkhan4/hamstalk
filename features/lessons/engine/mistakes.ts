@@ -1,3 +1,5 @@
+import { courseOf, quoted } from "@/content/courses"
+
 import type {
   BuildExercise,
   ChoiceExercise,
@@ -41,12 +43,12 @@ function filled(exercise: ChoiceExercise, option: string) {
 
 export function choiceMistake(
   lessonId: string,
-  index: number,
+  exerciseKey: number,
   exercise: ChoiceExercise,
   selection: number
 ) {
   return finish({
-    itemKey: `${lessonId}:${index}`,
+    itemKey: `${lessonId}:${exerciseKey}`,
     topic: exercise.topic ?? null,
     prompt: exercise.prompt,
     learnerAnswer: filled(exercise, exercise.options[selection] ?? ""),
@@ -57,7 +59,7 @@ export function choiceMistake(
 
 export function matchMistake(
   lessonId: string,
-  index: number,
+  exerciseKey: number,
   exercise: MatchExercise,
   assignments: Assignments
 ) {
@@ -66,7 +68,7 @@ export function matchMistake(
     correct[i] ? [] : [`${pair.phrase} → ${assignments[i] ?? "?"}`]
   )
   return finish({
-    itemKey: `${lessonId}:${index}`,
+    itemKey: `${lessonId}:${exerciseKey}`,
     topic: exercise.topic ?? null,
     prompt: exercise.prompt,
     learnerAnswer: wrong.join("; "),
@@ -79,12 +81,12 @@ export function matchMistake(
 
 export function buildMistake(
   lessonId: string,
-  index: number,
+  exerciseKey: number,
   exercise: BuildExercise,
   placed: number[]
 ) {
   return finish({
-    itemKey: `${lessonId}:${index}`,
+    itemKey: `${lessonId}:${exerciseKey}`,
     topic: exercise.topic ?? null,
     prompt: `${exercise.prompt} (${exercise.sub})`,
     learnerAnswer: buildText(exercise, placed),
@@ -95,16 +97,16 @@ export function buildMistake(
 
 export function turnMistake(
   lessonId: string,
-  index: number,
+  exerciseKey: number,
   turnIndex: number,
   exercise: ConversationExercise,
   turn: ConversationTurn,
   selection: number
 ) {
   return finish({
-    itemKey: `${lessonId}:${index}.${turnIndex}`,
+    itemKey: `${lessonId}:${exerciseKey}.${turnIndex}`,
     topic: exercise.topic ?? null,
-    prompt: `${turn.speaker.label}: „${turn.line}“ — ${turn.task}`,
+    prompt: `${turn.speaker.label}: ${quoted(courseOf(lessonId), turn.line)} — ${turn.task}`,
     learnerAnswer: turn.options[selection]?.target ?? "",
     correctAnswer: turn.options[turn.correct]?.target ?? "",
     reason: choiceNote(turn, selection),
@@ -113,14 +115,14 @@ export function turnMistake(
 
 export function translateMistake(
   lessonId: string,
-  index: number,
+  exerciseKey: number,
   exercise: TranslateExercise,
   answer: string
 ) {
   return finish({
-    itemKey: `${lessonId}:${index}`,
+    itemKey: `${lessonId}:${exerciseKey}`,
     topic: exercise.topic ?? null,
-    prompt: `${exercise.prompt} „${exercise.source}“`,
+    prompt: `${exercise.prompt} ${quoted(courseOf(lessonId), exercise.source)}`,
     learnerAnswer: answer.trim(),
     correctAnswer: exercise.accept[0] ?? "",
     reason: exercise.feedback.wrong,

@@ -3,7 +3,7 @@
 import { Check, ChevronRight, X } from "lucide-react"
 import { useState } from "react"
 
-import { TARGET_LANG } from "@/content/courses"
+import { useCourse } from "@/content/courses/context"
 import { TargetText } from "@/components/learning/target-text"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -34,10 +34,12 @@ function nextEmpty(assignments: Assignments, from = 0) {
 export function MatchView({
   exercise,
   index,
+  exerciseKey,
   lessonId,
   onMiss,
   onDone,
 }: MatchViewProps) {
+  const course = useCourse()
   const [assignments, setAssignments] = useState<Assignments>(() =>
     emptyAssignments(exercise)
   )
@@ -77,7 +79,7 @@ export function MatchView({
     setAttempt(next)
     setGraded(result.correct)
     if (next.phase === "wrong")
-      onMiss(matchMistake(lessonId, index, exercise, assignments))
+      onMiss(matchMistake(lessonId, exerciseKey, exercise, assignments))
     if (next.phase === "shown") setAssignments(solvedAssignments(exercise))
   }
 
@@ -219,8 +221,8 @@ export function MatchView({
       {attempt.phase === "right" && (
         <FeedbackFooter
           result="correct"
-          title={rightTitle(index)}
-          titleLang={TARGET_LANG}
+          title={rightTitle(course, index)}
+          titleLang={course.lang}
           action={
             <Button
               size="lg"

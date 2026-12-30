@@ -11,6 +11,7 @@
  */
 import { createClient } from "@supabase/supabase-js"
 
+import { german } from "@/content/courses/de/course"
 import { lessons } from "@/content/courses/de/lessons/registry"
 import { roleplays } from "@/content/courses/de/roleplays"
 import { standups } from "@/content/courses/de/standup"
@@ -58,7 +59,7 @@ function collect(): Line[] {
         add(exercise.target, exercise.speaker ?? null, where, "slow")
       }
       if (exercise.type === "choice" && exercise.listening) {
-        const speaker = speakerFromCaption(exercise.listening.meta)
+        const speaker = speakerFromCaption(german, exercise.listening.meta)
         add(exercise.listening.clip, speaker, where)
         add(exercise.listening.clip, speaker, where, "slow")
       }
@@ -81,7 +82,7 @@ async function main() {
   const write = process.argv.includes("--write")
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
   if (!supabaseUrl) throw new Error("NEXT_PUBLIC_SUPABASE_URL is missing.")
-  if (!voiceIdFor())
+  if (!voiceIdFor(german))
     throw new Error(
       "No voices yet: paste ElevenLabs voice ids into `voices` in content/courses/de/course.ts (at least `narrator`)."
     )
@@ -89,7 +90,7 @@ async function main() {
   // One recording per distinct path, whatever number of places use it.
   const unique = new Map<string, Line>()
   for (const line of collect()) {
-    const path = await audioPath(line.text, line.speaker, line.speed)
+    const path = await audioPath(german, line.text, line.speaker, line.speed)
     if (path && !unique.has(path)) unique.set(path, line)
   }
 
@@ -141,7 +142,7 @@ async function main() {
       try {
         return await synthesize(
           line.text,
-          voiceIdFor(line.speaker)!,
+          voiceIdFor(german, line.speaker)!,
           line.speed,
           apiKey!
         )

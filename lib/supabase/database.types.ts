@@ -482,7 +482,17 @@ export type Database = {
         Relationships: []
       }
     }
-    Views: { [_ in never]: never }
+    Views: {
+      live_lessons: {
+        Row: {
+          lesson_id: string
+          version_id: string
+          content: Json
+          exercise_keys: number[]
+        }
+        Relationships: []
+      }
+    }
     Functions: {
       delete_my_account: {
         Args: Record<PropertyKey, never>

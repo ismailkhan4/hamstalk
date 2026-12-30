@@ -4,7 +4,7 @@ import { FileText, Play, VolumeX } from "lucide-react"
 import { useState } from "react"
 
 import { TargetText } from "@/components/learning/target-text"
-import { useGermanSpeech } from "@/lib/speech"
+import { useCourseSpeech } from "@/lib/speech"
 import { cn } from "@/lib/utils"
 
 const MAX_PLAYS = 2
@@ -24,7 +24,7 @@ export function ListeningPlayer({
   plays,
   onPlayed,
 }: ListeningPlayerProps) {
-  const { status, speak } = useGermanSpeech()
+  const { status, speak } = useCourseSpeech()
   const [playing, setPlaying] = useState(false)
   const [showTranscript, setShowTranscript] = useState(false)
   const left = MAX_PLAYS - plays

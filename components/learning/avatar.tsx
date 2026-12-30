@@ -1,9 +1,9 @@
 import { cn } from "@/lib/utils"
 
-/** The fictional cast of Kaffeesatz GmbH and its neighbourhood, plus "me" for the learner. */
-type Person = "lf" | "jk" | "ao" | "aw" | "mb" | "bk" | "cm" | "me"
+/** A character's id from the course's stories, or "me" for the learner. */
+type Person = string
 
-const personStyles: Record<Person, string> = {
+const personStyles: Record<string, string> = {
   lf: "bg-(--person-lf) text-(--person-lf-foreground)",
   jk: "bg-(--person-jk) text-(--person-jk-foreground)",
   ao: "bg-(--person-ao) text-(--person-ao-foreground)",
@@ -12,6 +12,21 @@ const personStyles: Record<Person, string> = {
   bk: "bg-(--person-bk) text-(--person-bk-foreground)",
   cm: "bg-(--person-cm) text-(--person-cm-foreground)",
   me: "bg-(--person-me) text-(--person-me-foreground)",
+}
+
+const spareStyles = Object.entries(personStyles)
+  .filter(([id]) => id !== "me")
+  .map(([, style]) => style)
+
+/** Characters without colours of their own always get the same one of the existing pairs. */
+function styleFor(person: Person) {
+  const own = personStyles[person]
+  if (own) return own
+  const sum = [...person].reduce(
+    (n, letter) => n * 31 + letter.charCodeAt(0),
+    7
+  )
+  return spareStyles[sum % spareStyles.length]
 }
 
 const sizes = {
@@ -45,7 +60,7 @@ function Avatar({
       aria-hidden={label ? undefined : true}
       className={cn(
         "inline-flex shrink-0 items-center justify-center rounded-full leading-none font-bold",
-        personStyles[person],
+        styleFor(person),
         sizes[size],
         className
       )}

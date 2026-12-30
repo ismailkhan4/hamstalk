@@ -1,6 +1,7 @@
 "use client"
 
-import { ACTIVE_COURSE } from "@/content/courses"
+import type { Course } from "@/content/courses"
+import { useCourse } from "@/content/courses/context"
 import { Flame, Snowflake, Target } from "lucide-react"
 import { useEffect, useRef } from "react"
 
@@ -20,14 +21,14 @@ function headline(rewards: Rewards) {
   return `Day ${streak.after} committed.`
 }
 
-function subline(rewards: Rewards) {
+function subline(rewards: Rewards, course: Course) {
   const { streak } = rewards
   if (!streak.extended)
     return `${rewards.xpToday} XP today. ${MASCOT_NAME} is impressed.`
   if (streak.milestone)
     return (
-      ACTIVE_COURSE.phrases.milestones[streak.milestone] ??
-      ACTIVE_COURSE.phrases.milestoneOther
+      course.phrases.milestones[streak.milestone] ??
+      course.phrases.milestoneOther
     )
   if (streak.after === 1) return "Practise again tomorrow to keep it going."
   return "Commit again tomorrow to keep the graph green."
@@ -50,6 +51,7 @@ export function StreakCelebration({
   rewards: Rewards
   onClose: () => void
 }) {
+  const course = useCourse()
   const { streak } = rewards
   const button = useRef<HTMLButtonElement>(null)
   const played = useRef(false)
@@ -96,10 +98,10 @@ export function StreakCelebration({
       </h2>
       <p
         id="streak-sub"
-        lang={streak.milestone ? ACTIVE_COURSE.lang : undefined}
+        lang={streak.milestone ? course.lang : undefined}
         className="mt-1 text-lg font-bold text-secondary-text"
       >
-        {subline(rewards)}
+        {subline(rewards, course)}
       </p>
 
       {streak.extended && (

@@ -4,7 +4,8 @@ import { Turtle, Volume2, VolumeX } from "lucide-react"
 import { useState } from "react"
 
 import { Button } from "@/components/ui/button"
-import { useGermanSpeech } from "@/lib/speech"
+import { useCourse } from "@/content/courses/context"
+import { useCourseSpeech } from "@/lib/speech"
 import { recordedSpeechEnabled } from "@/lib/tts/core"
 import { playRecorded } from "@/lib/tts/player"
 
@@ -29,22 +30,23 @@ export function ListenButton({
   variant = "secondary",
   speaker = null,
 }: ListenButtonProps) {
-  const { status, speak } = useGermanSpeech()
+  const { status, speak } = useCourseSpeech()
+  const course = useCourse()
   const [playing, setPlaying] = useState<"normal" | "slow" | null>(null)
 
   async function play(speed: "normal" | "slow") {
     setPlaying(speed)
-    const recorded = await playRecorded(text, speaker, speed)
+    const recorded = await playRecorded(course, text, speaker, speed)
     if (!recorded) await speak(text, speed === "slow" ? 0.7 : 0.95)
     setPlaying(null)
   }
 
-  const recordings = recordedSpeechEnabled()
+  const recordings = recordedSpeechEnabled(course)
   if (status === "unavailable" && !recordings) {
     return (
       <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
         <VolumeX aria-hidden="true" className="size-4" />
-        No German voice on this device
+        No {course.language} voice on this device
       </span>
     )
   }

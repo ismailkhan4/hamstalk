@@ -66,30 +66,72 @@ export function germanNumber(n: number): string {
   return `${hundreds === 1 ? "" : ONES[hundreds]}hundert${rest ? germanNumber(rest) : ""}`
 }
 
-/**
- * Lower case, ß as ss, umlauts as ae/oe/ue (so "Buero" = "Büro"), no punctuation, and numbers up
- * to 999 as words ("8 Uhr" = "acht Uhr", "Ticket 42" = "Ticket zweiundvierzig"). Phone-style
- * digits ("0151") become one word per digit, and zwo, the phone word for two, counts as zwei.
- */
-export function speechWords(text: string, locale = "de"): string[] {
+const FR_ONES =
+  "zéro un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize dix-sept dix-huit dix-neuf".split(
+    " "
+  )
+const FR_TENS = ["", "", "vingt", "trente", "quarante", "cinquante", "soixante"]
+
+/** A number from 0 to 999 in French words: 71 is "soixante et onze", 80 "quatre-vingts". */
+export function frenchNumber(n: number): string {
+  if (n < 20) return FR_ONES[n]!
+  if (n < 70) {
+    const one = n % 10
+    const ten = FR_TENS[Math.floor(n / 10)]!
+    return one === 0
+      ? ten
+      : one === 1
+        ? `${ten} et un`
+        : `${ten}-${FR_ONES[one]}`
+  }
+  if (n === 71) return "soixante et onze"
+  if (n < 80) return `soixante-${FR_ONES[n - 60]}`
+  if (n < 100)
+    return n === 80 ? "quatre-vingts" : `quatre-vingt-${FR_ONES[n - 80]}`
+  const rest = n % 100
+  const hundreds = Math.floor(n / 100)
+  const hundred = `${hundreds === 1 ? "" : `${FR_ONES[hundreds]} `}cent`
+  return rest
+    ? `${hundred} ${frenchNumber(rest)}`
+    : `${hundred}${hundreds > 1 ? "s" : ""}`
+}
+
+/** Languages whose numbers can be compared as words. In others, digits must match digits. */
+const NUMBER_WORDS: Record<string, (n: number) => string> = {
+  de: germanNumber,
+  fr: frenchNumber,
+}
+
+function plainLetters(text: string, lang: string) {
+  if (lang !== "de") return text.replaceAll("’", "'")
   return text
-    .normalize("NFC")
-    .toLocaleLowerCase(locale)
     .replaceAll("ß", "ss")
     .replaceAll("ä", "ae")
     .replaceAll("ö", "oe")
     .replaceAll("ü", "ue")
+}
+
+/**
+ * Lower case, in German ß as ss, umlauts as ae/oe/ue (so "Buero" = "Büro"), no punctuation, and numbers up
+ * to 999 as words ("8 Uhr" = "acht Uhr", "Ticket 42" = "Ticket zweiundvierzig"). Phone-style
+ * digits ("0151") become one word per digit, and zwo, the phone word for two, counts as zwei.
+ */
+export function speechWords(text: string, lang: string): string[] {
+  const numberWords = NUMBER_WORDS[lang]
+  return plainLetters(text.normalize("NFC").toLocaleLowerCase(lang), lang)
     .replace(/[^\p{L}\p{N}\s'-]/gu, " ")
     .split(/[\s-]+/)
     .map((word) => word.replace(/^'+|'+$/g, ""))
     .filter(Boolean)
     .flatMap((word) => {
-      if (!/^\d+$/.test(word)) return [word === "zwo" ? "zwei" : word]
-      // Phone numbers and codes ("0151") are read digit by digit, other numbers as one word.
+      if (!/^\d+$/.test(word))
+        return [lang === "de" && word === "zwo" ? "zwei" : word]
+      if (!numberWords) return [word]
+      // Phone numbers and codes ("0151") are read digit by digit, other numbers as a whole.
       const digits =
         word.length > 3 || (word.length > 1 && word.startsWith("0"))
-      return (digits ? [...word].map(Number) : [Number(word)]).map(
-        (n) => speechWords(germanNumber(n), locale)[0]!
+      return (digits ? [...word].map(Number) : [Number(word)]).flatMap((n) =>
+        speechWords(numberWords(n), lang)
       )
     })
 }
@@ -136,12 +178,21 @@ export type SpeechGrade = {
 }
 
 /** Matches one written line against what was heard, keeping word order (a longest common subsequence). */
-function gradeLine(line: string, heard: HeardWord[]): SpeechGrade {
-  const shown = line.split(/\s+/).filter((word) => speechWords(word).length)
-  const expected = shown.map((word) => speechWords(word).join(" "))
+function gradeLine(
+  line: string,
+  heard: HeardWord[],
+  lang: string
+): SpeechGrade {
+  const shown = line
+    .split(/\s+/)
+    .filter((word) => speechWords(word, lang).length)
+  // A written word can be several spoken ones ("0151", "quatre-vingts"): it needs all of them.
+  const expected = shown.flatMap((word, owner) =>
+    speechWords(word, lang).map((text) => ({ text, owner }))
+  )
   // One heard word can be several spoken ones ("0151" is four digits), each as sure as the whole.
   const said = heard.flatMap((word) =>
-    speechWords(word.text).map((part) => ({
+    speechWords(word.text, lang).map((part) => ({
       word: part,
       logprob: word.logprob,
     }))
@@ -154,45 +205,46 @@ function gradeLine(line: string, heard: HeardWord[]): SpeechGrade {
   )
   for (let i = expected.length - 1; i >= 0; i--)
     for (let j = said.length - 1; j >= 0; j--)
-      table[i]![j] = close(expected[i]!, said[j]!.word)
+      table[i]![j] = close(expected[i]!.text, said[j]!.word)
         ? table[i + 1]![j + 1]! + 1
         : Math.max(table[i + 1]![j]!, table[i]![j + 1]!)
 
-  const words: WordResult[] = []
+  const words: WordResult[] = shown.map((text) => ({ text, status: "heard" }))
+  const mark = (owner: number, status: "unsure" | "missed") => {
+    if (words[owner]!.status !== "missed") words[owner]!.status = status
+  }
   let i = 0
   let j = 0
   while (i < expected.length) {
-    if (j < said.length && close(expected[i]!, said[j]!.word)) {
-      const exact = expected[i] === said[j]!.word
+    const { text, owner } = expected[i]!
+    if (j < said.length && close(text, said[j]!.word)) {
       const sure = said[j]!.logprob >= UNSURE_LOGPROB
-      words.push({
-        text: shown[i]!,
-        status: exact && sure ? "heard" : "unsure",
-      })
+      if (text !== said[j]!.word || !sure) mark(owner, "unsure")
       i++
       j++
     } else if (j < said.length && table[i]![j + 1]! >= table[i + 1]![j]!) {
       j++
     } else {
-      words.push({ text: shown[i]!, status: "missed" })
+      mark(owner, "missed")
       i++
     }
   }
 
   const matched = words.filter((word) => word.status !== "missed").length
-  const score = expected.length ? matched / expected.length : 0
+  const score = words.length ? matched / words.length : 0
   return { verdict: score >= SPEECH_PASS ? "correct" : "wrong", words, score }
 }
 
 /** The best match among the line and its accepted alternatives. Word marks are always for the line. */
 export function gradeSpeech(
   exercise: Pick<SpeakExercise, "target" | "accept">,
-  heard: HeardWord[]
+  heard: HeardWord[],
+  lang: string
 ): SpeechGrade {
-  const main = gradeLine(exercise.target, heard)
+  const main = gradeLine(exercise.target, heard, lang)
   if (main.verdict === "correct") return main
   const alternative = exercise.accept.some(
-    (line) => gradeLine(line, heard).verdict === "correct"
+    (line) => gradeLine(line, heard, lang).verdict === "correct"
   )
   return alternative
     ? {

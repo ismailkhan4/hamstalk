@@ -7,7 +7,7 @@ import { useState, useTransition } from "react"
 import { Alert } from "@/components/feedback/alert"
 import { Button } from "@/components/ui/button"
 import { buttonVariants } from "@/components/ui/button-variants"
-import { ACTIVE_COURSE, TARGET_LANG } from "@/content/courses"
+import { useCourse } from "@/content/courses/context"
 import { Mascot } from "@/features/celebrations/mascot"
 import { MASCOT_NAME } from "@/features/celebrations/mascot-name"
 
@@ -37,6 +37,7 @@ export function AkkuEmpty({
   buy: () => Promise<BuyResult>
   onRecharged: () => void
 }) {
+  const course = useCourse()
   const now = useNow()
   const [pending, startTransition] = useTransition()
   const [problem, setProblem] = useState<string | null>(null)
@@ -59,10 +60,10 @@ export function AkkuEmpty({
       <Mascot mood="sleepy" size={128} />
       <AkkuMeter akku={0} size="lg" className="mt-3" />
       <h1
-        lang={TARGET_LANG}
+        lang={course.lang}
         className="mt-3 font-display text-[clamp(32px,5vw,44px)] leading-tight font-semibold"
       >
-        {ACTIVE_COURSE.phrases.akkuEmpty}
+        {course.phrases.akkuEmpty}
       </h1>
       <p className="mt-2 max-w-[44ch] text-lg font-semibold text-secondary-text">
         {MASCOT_NAME} needs a breather. Your place in this lesson is saved, so

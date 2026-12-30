@@ -2,7 +2,7 @@ import { ArrowRight, Lock, MessagesSquare } from "lucide-react"
 import Link from "next/link"
 
 import { Avatar, type Person } from "@/components/learning/avatar"
-import { ACTIVE_COURSE } from "@/content/courses"
+import { ACTIVE_COURSE, castOf } from "@/content/courses"
 import { getUnit } from "@/content/courses/de/curriculum"
 import { roleplays } from "@/content/courses/de/roleplays"
 import { isUnitCompleted, type LessonProgress } from "@/features/path/model"
@@ -37,7 +37,7 @@ export function RoleplayList({
         {roleplays.map((roleplay) => {
           const unit = getUnit(roleplay.unlockUnit)
           const open = ai && unit && isUnitCompleted(unit, progress)
-          const pacer = ACTIVE_COURSE.pacers.find(
+          const pacer = castOf(ACTIVE_COURSE).find(
             (p) => p.id === roleplay.character
           )
           const body = (

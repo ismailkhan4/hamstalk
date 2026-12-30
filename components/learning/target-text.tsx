@@ -1,4 +1,6 @@
-import { TARGET_LANG } from "@/content/courses"
+"use client"
+
+import { useCourse } from "@/content/courses/context"
 import { cn } from "@/lib/utils"
 
 type TargetTextProps = React.HTMLAttributes<HTMLElement> & {
@@ -11,13 +13,8 @@ function TargetText({
   className,
   ...props
 }: TargetTextProps) {
-  return (
-    <Tag
-      lang={TARGET_LANG}
-      className={cn("font-voice", className)}
-      {...props}
-    />
-  )
+  const { lang } = useCourse()
+  return <Tag lang={lang} className={cn("font-voice", className)} {...props} />
 }
 
 export { TargetText }

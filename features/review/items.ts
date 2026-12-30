@@ -41,7 +41,7 @@ export function lessonVocabularyRows(
 export type SavedLine = {
   target: string
   native: string
-  article?: "der" | "die" | "das" | undefined
+  article?: string | undefined
   example?: { target: string; native: string } | undefined
 }
 

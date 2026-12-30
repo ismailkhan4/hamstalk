@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-import { ACTIVE_COURSE } from "@/content/courses"
+import { ACTIVE_COURSE, mainStory } from "@/content/courses"
 
 /**
  * The weekly league: ten divisions, a table per week, promotion and relegation. leagues.sql decides
@@ -81,7 +81,7 @@ export function divisionName(division: number) {
 }
 
 export function pacerOf(id: string | null) {
-  return ACTIVE_COURSE.pacers.find((pacer) => pacer.id === id) ?? null
+  return mainStory(ACTIVE_COURSE).cast.find((pacer) => pacer.id === id) ?? null
 }
 
 /** Which zone a rank is in, for a table of `size`. */

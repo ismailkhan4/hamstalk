@@ -5,7 +5,7 @@ import { notFound } from "next/navigation"
 
 import { EmptyState } from "@/components/feedback/empty-state"
 import { buttonVariants } from "@/components/ui/button-variants"
-import { ACTIVE_COURSE } from "@/content/courses"
+import { ACTIVE_COURSE, castOf } from "@/content/courses"
 import { getUnit } from "@/content/courses/de/curriculum"
 import { getRoleplay } from "@/content/courses/de/roleplays"
 import { loadLearner } from "@/features/learner/load-learner"
@@ -89,7 +89,7 @@ export default async function RoleplayPage({ params }: Props) {
       />
     )
 
-  const pacer = ACTIVE_COURSE.pacers.find((p) => p.id === roleplay.character)
+  const pacer = castOf(ACTIVE_COURSE).find((p) => p.id === roleplay.character)
   return (
     <RoleplayChat
       roleplay={roleplay}

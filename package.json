@@ -18,6 +18,11 @@
     "curriculum:sql": "bun scripts/ingest-curriculum.ts sql",
     "curriculum:ingest": "bun scripts/ingest-curriculum.ts ingest",
     "curriculum:verify": "bun scripts/ingest-curriculum.ts verify",
+    "content:check": "bun scripts/course-content.ts check",
+    "content:sql": "bun scripts/course-content.ts sql",
+    "content:import": "bun scripts/course-content.ts import",
+    "content:verify": "bun scripts/course-content.ts verify",
+    "db:setup-sql": "bun scripts/setup-sql.ts",
     "audio:generate": "bun scripts/generate-audio.ts",
     "test:e2e": "playwright test"
   },

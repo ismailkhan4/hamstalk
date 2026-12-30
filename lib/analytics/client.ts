@@ -11,22 +11,10 @@ export const posthogKey = process.env.NEXT_PUBLIC_POSTHOG_KEY
 export const POSTHOG_PROXY_PATH = "/ingest"
 
 export function initAnalytics() {
-  if (!posthogKey) {
-    if (process.env.NODE_ENV === "development")
-      throw new Error(
-        "NEXT_PUBLIC_POSTHOG_KEY variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once NEXT_PUBLIC_POSTHOG_KEY is configured"
-      )
-    return
-  }
-
+  // Statistics are optional: without the key and host the app runs normally and sends nothing.
+  // The server says so once in development (lib/observability/posthog-logs.ts).
   const hosts = posthogHosts()
-  if (!hosts) {
-    if (process.env.NODE_ENV === "development")
-      throw new Error(
-        "NEXT_PUBLIC_POSTHOG_HOST variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once NEXT_PUBLIC_POSTHOG_HOST is configured"
-      )
-    return
-  }
+  if (!posthogKey || !hosts) return
 
   posthog.init(posthogKey, {
     api_host: POSTHOG_PROXY_PATH,

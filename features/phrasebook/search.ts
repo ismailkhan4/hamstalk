@@ -27,7 +27,7 @@ export type Phrase = {
   key: string
   target: string
   native: string
-  article: "der" | "die" | "das" | null
+  article: string | null
   example: { target: string; native: string } | null
   topic: string
   lessonId: string

@@ -10,6 +10,7 @@ import {
   mc,
 } from "../engine/fixtures"
 import { getLesson } from "@/content/courses/de/lessons/registry"
+import { sampleLessons } from "@/content/courses/samples"
 
 import {
   LessonRunner,
@@ -113,7 +114,10 @@ export function LessonPreview({
   passed = null,
 }: PreviewProps) {
   const lesson =
-    built ?? (lessonId ? getLesson(lessonId) : null) ?? previewLesson
+    built ??
+    (lessonId ? getLesson(lessonId) : null) ??
+    sampleLessons.find(({ id }) => id === lessonId) ??
+    previewLesson
   const result = failSaves
     ? {
         ok: false as const,

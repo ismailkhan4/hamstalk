@@ -1,4 +1,6 @@
-import { TARGET_LANG } from "@/content/courses"
+"use client"
+
+import { useCourse } from "@/content/courses/context"
 import { Avatar } from "@/components/learning/avatar"
 import { TargetText } from "@/components/learning/target-text"
 import { Button } from "@/components/ui/button"
@@ -30,6 +32,7 @@ export function LessonIntro({
   onResume,
   practice,
 }: LessonIntroProps) {
+  const course = useCourse()
   return (
     <>
       <main
@@ -41,7 +44,7 @@ export function LessonIntro({
           {kicker}
         </p>
         <h1
-          lang={lesson.titleInTarget ? TARGET_LANG : undefined}
+          lang={lesson.titleInTarget ? course.lang : undefined}
           className={
             lesson.titleInTarget
               ? "mt-2 font-voice text-[clamp(40px,6vw,56px)] leading-tight"

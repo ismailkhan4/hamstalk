@@ -1,6 +1,8 @@
+"use client"
+
 import { Check, X } from "lucide-react"
 
-import { TARGET_LANG } from "@/content/courses"
+import { useCourse } from "@/content/courses/context"
 import { cn } from "@/lib/utils"
 
 type AnswerOptionState =
@@ -61,6 +63,7 @@ function AnswerOption({
   translation,
   keyLabel,
 }: AnswerOptionProps) {
+  const course = useCourse()
   const label = statusLabel[state]
   const isPositive = positive.has(state)
   const isNegative = negative.has(state)
@@ -108,7 +111,7 @@ function AnswerOption({
       <span className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3">
         <span className="min-w-0 flex-1">
           <span
-            lang={language === "target" ? TARGET_LANG : "en"}
+            lang={language === "target" ? course.lang : "en"}
             className={cn(
               "block",
               language === "target" && "font-voice text-lg",

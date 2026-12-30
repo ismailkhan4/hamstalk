@@ -15,7 +15,7 @@ export type LessonHit = {
 }
 export type WordHit = {
   key: string
-  article: "der" | "die" | "das" | null
+  article: string | null
   word: string
   native: string
   detail: string

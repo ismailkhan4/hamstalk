@@ -1,15 +1,15 @@
-import { TARGET_LANG } from "@/content/courses"
+"use client"
+
+import { useCourse } from "@/content/courses/context"
 import { cn } from "@/lib/utils"
 
-type Article = "der" | "die" | "das"
+/** One of the course's articles, e.g. "der" or "l’". */
+type Article = string
 
-const articleStyles: Record<
-  Article,
-  { className: string; gender: string; label: string }
-> = {
-  der: { className: "text-article-der", gender: "m", label: "masculine" },
-  die: { className: "text-article-die", gender: "f", label: "feminine" },
-  das: { className: "text-article-das", gender: "n", label: "neuter" },
+const genderStyles = {
+  m: { className: "text-article-der", label: "masculine" },
+  f: { className: "text-article-die", label: "feminine" },
+  n: { className: "text-article-das", label: "neuter" },
 }
 
 type ArticleWordProps = {
@@ -27,15 +27,21 @@ function ArticleWord({
   showGender = false,
   className,
 }: ArticleWordProps) {
-  const style = articleStyles[article]
+  const course = useCourse()
+  const gender = course.articles.find(({ text }) => text === article)?.gender
+  const style = gender ? genderStyles[gender] : null
+  // l’équipe: an article that ends in an apostrophe joins its word.
+  const gap = /['’]$/.test(article) ? "" : " "
   return (
     <span className={cn("font-voice", className)}>
-      <span lang={TARGET_LANG}>
-        <b className={cn("font-semibold", style.className)}>{article}</b> {word}
+      <span lang={course.lang}>
+        <b className={cn("font-semibold", style?.className)}>{article}</b>
+        {gap}
+        {word}
       </span>
-      {showGender && (
+      {showGender && style && (
         <sub className="ml-0.5 font-sans text-[0.6em] font-semibold text-muted-foreground">
-          <span aria-hidden="true">{plural ? "pl" : style.gender}</span>
+          <span aria-hidden="true">{plural ? "pl" : gender}</span>
           <span className="sr-only">
             {plural ? ", plural" : `, ${style.label}`}
           </span>

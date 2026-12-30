@@ -22,8 +22,10 @@ export const german: Course = {
     milestoneOther: "Was für eine Serie!",
     lessonDone: "Lektion geschafft!",
     reviewDone: "Wiederholung geschafft!",
-    unitDone: (unit) => `Einheit ${unit} geschafft!`,
-    greeting: (name) => `Hallo, ${name}!`,
+    unitDone: "Einheit %U geschafft!",
+    greeting: "Hallo, %N!",
+    perfect: "Perfekt!",
+    filler: "äh",
     youAreHere: "Du bist hier",
     terminus: "Endstation",
     underConstruction: "Baustelle",
@@ -49,7 +51,6 @@ export const german: Course = {
     relegated: "Abstieg",
     finalWhistle: "Abpfiff",
   },
-  world: { company: "Kaffeesatz GmbH", city: "Berlin" },
   // Paste voice ids from your ElevenLabs Voice Library: native German voices that fit each person.
   // Characters left empty use the narrator's voice.
   voices: {
@@ -62,13 +63,35 @@ export const german: Course = {
     bk: "onwK4e9ZLuTAKqWW03F9", // Frau Krüger, bakery: older, polite
     cm: "pFZP5JQG7iQjIQuC4Bku", // Clara Meyer, design: warm, chatty
   },
-  pacers: [
-    { id: "lf", name: "Lena F.", initials: "LF", role: "Team lead" },
-    { id: "jk", name: "Jonas K.", initials: "JK", role: "Backend" },
-    { id: "ao", name: "Aylin Ö.", initials: "AÖ", role: "Design" },
-    { id: "aw", name: "Anna W.", initials: "AW", role: "Mobile app" },
-    { id: "mb", name: "Mia B.", initials: "MB", role: "Reception" },
-    { id: "bk", name: "Frau Krüger", initials: "FK", role: "Bakery" },
-    { id: "cm", name: "Clara M.", initials: "CM", role: "Design" },
+  articles: [
+    { text: "der", gender: "m" },
+    { text: "die", gender: "f" },
+    { text: "das", gender: "n" },
+  ],
+  stories: [
+    {
+      id: "office",
+      name: "Software office",
+      world: { company: "Kaffeesatz GmbH", city: "Berlin" },
+      cast: [
+        { id: "lf", name: "Lena F.", initials: "LF", role: "Team lead" },
+        { id: "jk", name: "Jonas K.", initials: "JK", role: "Backend" },
+        { id: "ao", name: "Aylin Ö.", initials: "AÖ", role: "Design" },
+        { id: "aw", name: "Anna W.", initials: "AW", role: "Mobile app" },
+        { id: "mb", name: "Mia B.", initials: "MB", role: "Reception" },
+        { id: "bk", name: "Frau Krüger", initials: "FK", role: "Bakery" },
+        { id: "cm", name: "Clara M.", initials: "CM", role: "Design" },
+      ],
+    },
+    {
+      id: "hospital",
+      name: "Hospital ward",
+      world: { company: "Klinikum Lindenhof", city: "Leipzig" },
+      cast: [
+        { id: "sw", name: "Sabine Wolf", initials: "SW", role: "Ward manager" },
+        { id: "ek", name: "Emre Kaya", initials: "EK", role: "Nurse" },
+        { id: "fl", name: "Frau Lorenz", initials: "FL", role: "Patient" },
+      ],
+    },
   ],
 }

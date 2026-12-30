@@ -7,6 +7,28 @@
  * id (`it-a1-u1-l1`). German, the first course, keeps its original unprefixed ids (`a1-u1-l1`);
  * `courseOf()` in ./index.ts tells them apart.
  */
+/** A character: `id` matches the speakers in lessons. */
+export type Character = {
+  id: string
+  name: string
+  initials: string
+  role: string
+}
+
+/**
+ * The setting lessons take place in. One course can have several (an office, a hospital ward): the
+ * language is the same, the people and places differ. Character ids are unique within a course.
+ */
+export type Story = {
+  id: string
+  name: string
+  world: { company: string; city: string }
+  cast: readonly Character[]
+}
+
+/** An article that can stand before a word. Gender sets its colour; null when it doesn't show it. */
+export type CourseArticle = { text: string; gender: "m" | "f" | "n" | null }
+
 export type Course = {
   /** ISO 639-1 code, also the id prefix for this course's lessons (except German, see above). */
   id: string
@@ -30,8 +52,14 @@ export type Course = {
     milestoneOther: string
     lessonDone: string
     reviewDone: string
-    unitDone: (unit: number) => string
-    greeting: (name: string) => string
+    /** `%U` is the unit's number. */
+    unitDone: string
+    /** `%N` is the learner's first name. */
+    greeting: string
+    /** Praise for a lesson without mistakes, e.g. "Perfekt!". */
+    perfect: string
+    /** A filler word learners say when unsure, e.g. "äh". */
+    filler: string
     /** The "you are here" sign on the path's line map. */
     youAreHere: string
     /** A level's last stop on the line map, e.g. "Endstation". */
@@ -57,18 +85,13 @@ export type Course = {
     /** The end of the league week, e.g. "Abpfiff" (final whistle). */
     finalWhistle: string
   }
-  /** The workplace story the course's lessons are set in. */
-  world: { company: string; city: string }
+  /** Empty for a language without articles. */
+  articles: readonly CourseArticle[]
   /**
-   * The story's characters who pace league tables while there are few learners. ids match the
-   * avatars and the list in leagues.sql (league_table).
+   * The settings its lessons can take place in. The first is the default, and its characters pace
+   * league tables while there are few learners: their ids match leagues.sql (league_table).
    */
-  pacers: readonly {
-    id: string
-    name: string
-    initials: string
-    role: string
-  }[]
+  stories: readonly [Story, ...Story[]]
   /**
    * ElevenLabs voice ids, one per character (keys match the avatars) plus a narrator for words and
    * prompts. Not secret. An empty id falls back to the narrator; with no narrator the app uses the

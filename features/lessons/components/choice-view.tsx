@@ -7,7 +7,8 @@ import {
   AnswerOption,
   type AnswerOptionState,
 } from "@/components/exercises/answer-option"
-import { TARGET_LANG } from "@/content/courses"
+import { quoted } from "@/content/courses"
+import { useCourse } from "@/content/courses/context"
 import { TargetText } from "@/components/learning/target-text"
 import { Button } from "@/components/ui/button"
 import { speakerFromCaption } from "@/lib/tts/core"
@@ -30,11 +31,13 @@ type ChoiceViewProps = ExerciseProps<ChoiceExercise> & { lessonId: string }
 export function ChoiceView({
   exercise,
   index,
+  exerciseKey,
   lessonId,
   learner,
   onMiss,
   onDone,
 }: ChoiceViewProps) {
+  const course = useCourse()
   const [selection, setSelection] = useState<number | null>(null)
   const [chosen, setChosen] = useState<number | null>(null)
   const [attempt, setAttempt] = useState<Attempt>(startAttempt)
@@ -46,8 +49,8 @@ export function ChoiceView({
 
   // Selection, grading and feedback all use authored option indexes; only the screen is shuffled.
   const order = useMemo(
-    () => optionOrder(exercise.options.length, `${lessonId}:${index}`),
-    [exercise.options.length, lessonId, index]
+    () => optionOrder(exercise.options.length, `${lessonId}:${exerciseKey}`),
+    [exercise.options.length, lessonId, exerciseKey]
   )
   const pick = useCallback((option: number) => setSelection(option), [])
   const pickShown = useCallback(
@@ -65,7 +68,7 @@ export function ChoiceView({
     setChosen(selection)
     setAttempt(next)
     if (next.phase === "wrong")
-      onMiss(choiceMistake(lessonId, index, exercise, selection))
+      onMiss(choiceMistake(lessonId, exerciseKey, exercise, selection))
   }
 
   function optionState(option: number): AnswerOptionState {
@@ -104,7 +107,7 @@ export function ChoiceView({
             <div className="flex flex-wrap items-center justify-between gap-3">
               <ListenButton
                 text={personalise(exercise.listening.clip, learner)}
-                speaker={speakerFromCaption(exercise.listening.meta)}
+                speaker={speakerFromCaption(course, exercise.listening.meta)}
                 label="Play"
                 slow
                 variant="outline"
@@ -119,7 +122,10 @@ export function ChoiceView({
                   Transcript
                 </p>
                 <TargetText as="p" className="text-xl">
-                  „{personalise(exercise.listening.clip, learner)}“
+                  {quoted(
+                    course,
+                    personalise(exercise.listening.clip, learner)
+                  )}
                 </TargetText>
                 <p className="text-[0.9375rem] text-muted-foreground">
                   {personalise(exercise.listening.translation, learner)}
@@ -140,7 +146,7 @@ export function ChoiceView({
 
         {exercise.fill && (
           <p
-            lang={TARGET_LANG}
+            lang={course.lang}
             className="mt-6 rounded-xl bg-inset px-5 py-4 font-voice text-2xl"
             aria-label={`${exercise.fill.before} blank ${exercise.fill.after}`}
           >
@@ -193,8 +199,8 @@ export function ChoiceView({
       {attempt.phase === "right" && (
         <FeedbackFooter
           result="correct"
-          title={rightTitle(index)}
-          titleLang={TARGET_LANG}
+          title={rightTitle(course, index)}
+          titleLang={course.lang}
           action={
             <Button
               size="lg"

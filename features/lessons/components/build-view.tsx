@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 
-import { TARGET_LANG } from "@/content/courses"
+import { useCourse } from "@/content/courses/context"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
@@ -20,11 +20,13 @@ type BuildViewProps = ExerciseProps<BuildExercise> & { lessonId: string }
 export function BuildView({
   exercise,
   index,
+  exerciseKey,
   lessonId,
   learner,
   onMiss,
   onDone,
 }: BuildViewProps) {
+  const course = useCourse()
   const [placed, setPlaced] = useState<number[]>([])
   const [attempt, setAttempt] = useState<Attempt>(startAttempt)
   const maxTries = useMaxTries()
@@ -41,7 +43,7 @@ export function BuildView({
     const next = check(attempt, gradeBuild(exercise, placed), maxTries)
     setAttempt(next)
     if (next.phase === "wrong")
-      onMiss(buildMistake(lessonId, index, exercise, placed))
+      onMiss(buildMistake(lessonId, exerciseKey, exercise, placed))
     if (next.phase === "shown") setPlaced(exercise.answer)
   }
 
@@ -89,7 +91,7 @@ export function BuildView({
               aria-label={`${tile(i)}, word ${position + 1}${answering ? ". Press to remove." : ""}`}
               className="min-h-12 rounded-xl border-2 border-selected-border bg-selected px-4 font-voice text-[1.3125rem] font-semibold text-selected-text transition-transform duration-(--duration-instant) active:scale-[0.97] motion-safe:animate-bump"
             >
-              <span lang={TARGET_LANG}>{tile(i)}</span>
+              <span lang={course.lang}>{tile(i)}</span>
             </button>
           ))}
         </div>
@@ -103,7 +105,7 @@ export function BuildView({
                 onClick={() => setPlaced([...placed, i])}
                 className="min-h-12 rounded-xl border-2 border-border bg-card px-4 font-voice text-[1.3125rem] font-semibold transition-[transform,background-color,border-color] duration-(--duration-instant) hover:border-input hover:bg-background-subtle active:scale-[0.97] disabled:opacity-60"
               >
-                <span lang={TARGET_LANG}>{tile(i)}</span>
+                <span lang={course.lang}>{tile(i)}</span>
               </button>
             </li>
           ))}
@@ -132,8 +134,8 @@ export function BuildView({
       {attempt.phase === "right" && (
         <FeedbackFooter
           result="correct"
-          title={rightTitle(index)}
-          titleLang={TARGET_LANG}
+          title={rightTitle(course, index)}
+          titleLang={course.lang}
           action={
             <Button
               size="lg"

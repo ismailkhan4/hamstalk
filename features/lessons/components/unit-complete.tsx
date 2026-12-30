@@ -44,7 +44,7 @@ export function UnitComplete({
           lang={TARGET_LANG}
           className="mt-6 font-voice text-[clamp(40px,6vw,60px)] leading-tight"
         >
-          {ACTIVE_COURSE.phrases.unitDone(unit.number)}
+          {ACTIVE_COURSE.phrases.unitDone.replace("%U", String(unit.number))}
         </h1>
         <p className="mt-1 text-lg text-secondary-text">
           Unit {unit.number} complete: {unit.title}

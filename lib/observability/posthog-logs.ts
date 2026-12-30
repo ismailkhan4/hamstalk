@@ -13,6 +13,7 @@ import { posthogHosts } from "@/lib/analytics/hosts"
 const LOGGER_NAME = "hamstalk.posthog"
 
 let loggerProvider: LoggerProvider | null = null
+let toldOnce = false
 
 /**
  * Configures a provider used only by the purpose-written PostHog action logs below. It is not
@@ -22,20 +23,12 @@ export function initializePostHogLogExporter() {
   if (loggerProvider) return loggerProvider
 
   const key = process.env.NEXT_PUBLIC_POSTHOG_KEY
-  if (!key) {
-    if (process.env.NODE_ENV === "development") {
-      throw new Error(
-        "NEXT_PUBLIC_POSTHOG_KEY variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once NEXT_PUBLIC_POSTHOG_KEY is configured"
-      )
-    }
-    return null
-  }
-
   const hosts = posthogHosts()
-  if (!hosts) {
-    if (process.env.NODE_ENV === "development") {
-      throw new Error(
-        "NEXT_PUBLIC_POSTHOG_HOST variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once NEXT_PUBLIC_POSTHOG_HOST is configured"
+  if (!key || !hosts) {
+    if (process.env.NODE_ENV === "development" && !toldOnce) {
+      toldOnce = true
+      console.info(
+        "Statistics are off: NEXT_PUBLIC_POSTHOG_KEY or NEXT_PUBLIC_POSTHOG_HOST isn't set. That's fine on your own computer."
       )
     }
     return null

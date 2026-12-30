@@ -17,7 +17,7 @@ import {
 import { lessonVocabularyRows, savedPhraseRow } from "@/features/review/items"
 
 import { initialsOf } from "./initials"
-import { isGraded, personalise } from "./schema"
+import { exerciseKeyAt, isGraded, personalise } from "./schema"
 import { loadRunnableLesson } from "./source"
 
 export type LessonSaveResult = { ok: true } | { ok: false; message: string }
@@ -156,18 +156,23 @@ const SCORE = { first_try: 1, second_try: 0.5, shown: 0 } as const
 
 /**
  * Feeds the learner model: each graded exercise's first-attempt result moves the learner's rating
- * for its concept and the exercise's difficulty. Only lessons served from the pool, whose exercise
- * positions match the pool's keys. Never fails the lesson.
+ * for its concept and the exercise's difficulty. Only lessons served from the database, whose exercise
+ * numbers match the pool's keys; numbers the pool doesn't have are skipped. Never fails the lesson.
  */
 async function recordAttempts(
   ctx: NonNullable<Awaited<ReturnType<typeof context>>>,
   outcomes: readonly ("first_try" | "second_try" | "shown")[]
 ) {
-  if (ctx.source !== "pool") return
+  if (ctx.source === "registry") return
   const items = outcomes.flatMap((outcome, position) => {
     const exercise = ctx.lesson.exercises[position]
     return exercise && isGraded(exercise)
-      ? [{ key: `${ctx.lesson.id}:${position}`, score: SCORE[outcome] }]
+      ? [
+          {
+            key: `${ctx.lesson.id}:${exerciseKeyAt(ctx.lesson, position)}`,
+            score: SCORE[outcome],
+          },
+        ]
       : []
   })
   if (items.length > 0)

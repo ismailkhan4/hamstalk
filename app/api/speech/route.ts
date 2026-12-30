@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server"
 
-import { ACTIVE_COURSE } from "@/content/courses"
+import { ACTIVE_COURSE, COURSES } from "@/content/courses"
 import { createClient } from "@/lib/supabase/server"
 import { transcribe } from "@/lib/stt/elevenlabs"
 
@@ -24,6 +24,10 @@ export async function POST(request: NextRequest) {
   const audio = form?.get("audio")
   if (!(audio instanceof Blob) || audio.size === 0 || audio.size > MAX_BYTES)
     return NextResponse.json({ error: "invalid" }, { status: 400 })
+  // Pages opened before courses existed don't send one.
+  const courseId = form?.get("course") ?? ACTIVE_COURSE.id
+  const course = typeof courseId === "string" && COURSES[courseId]
+  if (!course) return NextResponse.json({ error: "invalid" }, { status: 400 })
 
   const supabase = await createClient()
   const { data: claims } = await supabase.auth.getClaims()
@@ -37,7 +41,7 @@ export async function POST(request: NextRequest) {
   if (!allowed) return NextResponse.json({ error: "limit" }, { status: 429 })
 
   try {
-    return NextResponse.json(await transcribe(audio, ACTIVE_COURSE.id, apiKey))
+    return NextResponse.json(await transcribe(audio, course.lang, apiKey))
   } catch {
     return NextResponse.json({ error: "stt" }, { status: 502 })
   }

@@ -83,7 +83,7 @@ export function HomeView({
                 lang={TARGET_LANG}
                 className="mt-1 font-voice text-[clamp(40px,4.5vw,56px)] leading-tight"
               >
-                {ACTIVE_COURSE.phrases.greeting(firstName)}
+                {ACTIVE_COURSE.phrases.greeting.replace("%N", firstName)}
               </h1>
               <p className="mt-2 max-w-[56ch] text-body-lg text-secondary-text">
                 {message}

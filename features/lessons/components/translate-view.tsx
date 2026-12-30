@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 
-import { TARGET_LANG } from "@/content/courses"
+import { useCourse } from "@/content/courses/context"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
@@ -23,11 +23,13 @@ type TranslateViewProps = ExerciseProps<TranslateExercise> & {
 export function TranslateView({
   exercise,
   index,
+  exerciseKey,
   lessonId,
   learner,
   onMiss,
   onDone,
 }: TranslateViewProps) {
+  const course = useCourse()
   const [text, setText] = useState("")
   const [attempt, setAttempt] = useState<Attempt>(startAttempt)
   const maxTries = useMaxTries()
@@ -39,7 +41,7 @@ export function TranslateView({
     const next = check(attempt, gradeTranslate(exercise, text), maxTries)
     setAttempt(next)
     if (next.phase === "wrong")
-      onMiss(translateMistake(lessonId, index, exercise, text))
+      onMiss(translateMistake(lessonId, exerciseKey, exercise, text))
     if (next.phase === "shown") setText(answerText)
   }
 
@@ -63,7 +65,7 @@ export function TranslateView({
 
         <div className="mt-8 flex items-start gap-3 rounded-xl border border-border bg-card p-5">
           <p
-            lang={TARGET_LANG}
+            lang={course.lang}
             className="min-w-0 flex-1 font-voice text-2xl leading-snug"
           >
             {source}
@@ -114,8 +116,8 @@ export function TranslateView({
       {attempt.phase === "right" && (
         <FeedbackFooter
           result="correct"
-          title={rightTitle(index)}
-          titleLang={TARGET_LANG}
+          title={rightTitle(course, index)}
+          titleLang={course.lang}
           action={
             <Button
               size="lg"

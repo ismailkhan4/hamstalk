@@ -3,7 +3,8 @@
 import { Mic, MicOff, Square } from "lucide-react"
 import { useState, useSyncExternalStore } from "react"
 
-import { TARGET_LANG } from "@/content/courses"
+import { quoted } from "@/content/courses"
+import { useCourse } from "@/content/courses/context"
 import { Alert } from "@/components/feedback/alert"
 import { Button } from "@/components/ui/button"
 import type { Transcript } from "@/lib/stt/elevenlabs"
@@ -65,6 +66,7 @@ export function SpeakView({
   learner,
   onDone,
 }: ExerciseProps<SpeakExercise>) {
+  const course = useCourse()
   const [attempt, setAttempt] = useState<Attempt>(startAttempt)
   const [grade, setGrade] = useState<SpeechGrade | null>(null)
   const [heard, setHeard] = useState("")
@@ -83,6 +85,7 @@ export function SpeakView({
     try {
       const form = new FormData()
       form.append("audio", audio)
+      form.append("course", course.id)
       const response = await fetch("/api/speech", {
         method: "POST",
         body: form,
@@ -103,7 +106,7 @@ export function SpeakView({
         )
         return
       }
-      const result = gradeSpeech({ target, accept }, data.words)
+      const result = gradeSpeech({ target, accept }, data.words, course.lang)
       setGrade(result)
       setHeard(data.text ?? "")
       setAttempt(check(attempt, result.verdict, maxTries))
@@ -142,7 +145,7 @@ export function SpeakView({
         <div className="mt-8 rounded-xl border border-border bg-card p-5">
           <div className="flex items-start gap-3">
             <p
-              lang={TARGET_LANG}
+              lang={course.lang}
               className="min-w-0 flex-1 font-voice text-2xl leading-snug"
             >
               {grade
@@ -249,7 +252,9 @@ export function SpeakView({
       </main>
 
       {answering && !blocked && (
-        <ActionFooter hint="Say the whole line. Filler words like “äh” don’t matter.">
+        <ActionFooter
+          hint={`Say the whole line. Filler words like “${course.phrases.filler}” don’t matter.`}
+        >
           <Button
             size="lg"
             variant="ghost"
@@ -283,8 +288,8 @@ export function SpeakView({
       {attempt.phase === "right" && (
         <FeedbackFooter
           result="correct"
-          title={rightTitle(index)}
-          titleLang={TARGET_LANG}
+          title={rightTitle(course, index)}
+          titleLang={course.lang}
           action={
             <Button
               size="lg"
@@ -296,7 +301,7 @@ export function SpeakView({
         >
           {personalise(exercise.feedback.right, learner)}
           {unsure.length > 0 &&
-            ` Listen to ${unsure.map((word) => `„${word.text.replace(/[^\p{L}\p{N}]+$/u, "")}“`).join(", ")} once more: it was nearly there.`}
+            ` Listen to ${unsure.map((word) => quoted(course, word.text.replace(/[^\p{L}\p{N}]+$/u, ""))).join(", ")} once more: it was nearly there.`}
         </FeedbackFooter>
       )}
       {attempt.phase === "wrong" && (
@@ -316,7 +321,7 @@ export function SpeakView({
             </Button>
           }
         >
-          {heard ? `We heard „${heard}“. ` : ""}
+          {heard ? `We heard ${quoted(course, heard)}. ` : ""}
           {personalise(exercise.feedback.wrong, learner)} Listen once more, then
           have another go.
         </FeedbackFooter>
@@ -332,8 +337,9 @@ export function SpeakView({
             </Button>
           }
         >
-          {heard ? `We heard „${heard}“. ` : ""}Speech checks aren’t perfect, so
-          this one costs nothing. Play it again and say it along.
+          {heard ? `We heard ${quoted(course, heard)}. ` : ""}Speech checks
+          aren’t perfect, so this one costs nothing. Play it again and say it
+          along.
         </FeedbackFooter>
       )}
     </>

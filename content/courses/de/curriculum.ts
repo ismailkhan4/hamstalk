@@ -28,6 +28,8 @@ export type Unit = {
   level: CefrLevel
   number: number
   title: string
+  /** Only for learners who chose this story; left out, everyone gets it. */
+  story?: string
   summary: string
   description?: string
   canDo?: string[]

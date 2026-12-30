@@ -6,7 +6,7 @@ import {
   AnswerOption,
   type AnswerOptionState,
 } from "@/components/exercises/answer-option"
-import { TARGET_LANG } from "@/content/courses"
+import { useCourse } from "@/content/courses/context"
 import { Avatar } from "@/components/learning/avatar"
 import { TargetText } from "@/components/learning/target-text"
 import { Button } from "@/components/ui/button"
@@ -46,11 +46,13 @@ type ConversationViewProps = ExerciseProps<ConversationExercise> & {
 export function ConversationView({
   exercise,
   index,
+  exerciseKey,
   lessonId,
   learner,
   onMiss,
   onDone,
 }: ConversationViewProps) {
+  const course = useCourse()
   const [turnIndex, setTurnIndex] = useState(0)
   const [selection, setSelection] = useState<number | null>(null)
   const [chosen, setChosen] = useState<number | null>(null)
@@ -67,8 +69,8 @@ export function ConversationView({
   // Selection and grading use authored option indexes; only the screen is shuffled.
   const optionCount = turn?.options.length ?? 0
   const order = useMemo(
-    () => optionOrder(optionCount, `${lessonId}:${index}.${turnIndex}`),
-    [optionCount, lessonId, index, turnIndex]
+    () => optionOrder(optionCount, `${lessonId}:${exerciseKey}.${turnIndex}`),
+    [optionCount, lessonId, exerciseKey, turnIndex]
   )
   const pick = useCallback((option: number) => setSelection(option), [])
   const pickShown = useCallback(
@@ -88,7 +90,9 @@ export function ConversationView({
     setChosen(selection)
     setAttempt(next)
     if (next.phase === "wrong")
-      onMiss(turnMistake(lessonId, index, turnIndex, exercise, turn, selection))
+      onMiss(
+        turnMistake(lessonId, exerciseKey, turnIndex, exercise, turn, selection)
+      )
   }
 
   function onContinue() {
@@ -262,8 +266,8 @@ export function ConversationView({
       {attempt.phase === "right" && (
         <FeedbackFooter
           result="correct"
-          title={rightTitle(index + turnIndex)}
-          titleLang={TARGET_LANG}
+          title={rightTitle(course, index + turnIndex)}
+          titleLang={course.lang}
           action={
             <Button size="lg" onClick={onContinue}>
               {last ? "Continue" : "Next"}

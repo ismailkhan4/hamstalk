@@ -1,5 +1,5 @@
 import { ExerciseFeedback } from "@/components/exercises/exercise-feedback"
-import { ACTIVE_COURSE } from "@/content/courses"
+import type { Course } from "@/content/courses"
 
 type ActionFooterProps = {
   hint?: string
@@ -38,7 +38,7 @@ export function FeedbackFooter(props: FeedbackFooterProps) {
 }
 
 /** Rotates the course's confirmations so repeated right answers don't all say the same word. */
-export function rightTitle(seed: number) {
-  const titles = ACTIVE_COURSE.phrases.right
+export function rightTitle(course: Course, seed: number) {
+  const titles = course.phrases.right
   return titles[seed % titles.length] ?? titles[0] ?? ""
 }
