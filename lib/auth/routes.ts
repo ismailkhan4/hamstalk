@@ -22,6 +22,7 @@ const PROTECTED_PREFIXES = [
   "/u",
   "/profile",
   "/reset-password",
+  "/dashboard",
 ] as const
 
 const SIGNED_OUT_ONLY = ["/signin", "/signup", "/forgot-password"] as const

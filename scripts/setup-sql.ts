@@ -39,6 +39,7 @@ const ORDER = [
   "more_languages",
   "course_content",
   "learner_course",
+  "dashboard_access",
 ]
 
 const folder = process.argv[2]

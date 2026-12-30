@@ -9,6 +9,85 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      courses: {
+        Row: {
+          id: string
+          position: number
+          status: string
+          settings: Json
+          created_at: string
+          updated_at: string
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      course_levels: {
+        Row: {
+          course_id: string
+          code: string
+          position: number
+          details: Json
+          updated_at: string
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      course_units: {
+        Row: {
+          id: string
+          course_id: string
+          level_code: string
+          position: number
+          details: Json
+          updated_at: string
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      course_lessons: {
+        Row: {
+          id: string
+          unit_id: string
+          position: number
+          details: Json
+          next_exercise_key: number
+          live_version_id: string | null
+          updated_at: string
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      lesson_versions: {
+        Row: {
+          id: string
+          lesson_id: string
+          number: number
+          status: "draft" | "review" | "released"
+          content: Json
+          exercise_keys: number[]
+          origin: "code" | "dashboard"
+          created_by: string | null
+          created_at: string
+          released_at: string | null
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      dashboard_members: {
+        Row: {
+          user_id: string
+          role: "owner" | "editor"
+          added_at: string
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
       exercises_pool: {
         Row: {
           id: string

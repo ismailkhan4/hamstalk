@@ -20,7 +20,7 @@ lessons as before until `LESSON_SOURCE=content` is set.
   the lesson's `next_exercise_key`; numbers are never reused.
 - **Released versions never change.** Editing makes a new version. Undo points the lesson at an old one.
 - **Learners read only released versions of open courses.** Nobody writes through the API yet: that
-  comes with the dashboard's sign-in.
+  comes with the dashboard's two-step sign-in.
 
 ## Commands
 
@@ -82,6 +82,23 @@ Previews: `/dev/onboarding?step=course`, `/dev/settings?choices=1`, and `/dev/ho
 
 Still German at the office: the sign-up pages, the names in the league, the placement check,
 standups, roleplays and team tasks. Other tracks hide the last four or say they aren't written yet.
+
+## The dashboard
+
+`/dashboard` shows every course, its map, and each lesson with its versions. It only reads for now.
+Editing comes with two-step sign-in and a record of every change.
+
+- Only people in `dashboard_members` (`supabase/migrations/dashboard_access.sql`) can open it;
+  everyone else gets "page not found". The database checks again on every read.
+- Every page calls `requireMember` first (`features/dashboard/access.ts`).
+- The app can't add members. In Supabase's SQL editor:
+
+```sql
+insert into public.dashboard_members (user_id, role)
+select id, 'editor' from auth.users where email = 'someone@example.com';
+```
+
+Preview with the course from the code: `/dev/dashboard`, `?course=de`, `?course=de&lesson=a1-u1-l1`.
 
 ## Still reading from code
 
