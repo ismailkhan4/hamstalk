@@ -2,6 +2,7 @@ import posthog from "posthog-js"
 
 import type { AnalyticsEvent, AnalyticsEvents } from "./events"
 import { posthogHosts } from "./hosts"
+import { scrub } from "./scrub"
 
 /** The PostHog project key. */
 export const posthogKey = process.env.NEXT_PUBLIC_POSTHOG_KEY
@@ -38,6 +39,20 @@ export function initAnalytics() {
     },
     person_profiles: "identified_only",
     respect_dnt: true,
+    // No names or email addresses leave the browser: not as on-screen text or attributes of what
+    // was clicked, and not inside page addresses.
+    mask_all_text: true,
+    mask_all_element_attributes: true,
+    before_send: (event) =>
+      event && {
+        ...event,
+        properties: scrub(event.properties),
+        ...(event.$set ? { $set: scrub(event.$set) } : {}),
+        ...(event.$set_once ? { $set_once: scrub(event.$set_once) } : {}),
+      },
+    // Hamstalk uses no feature flags, and their requests would resend details saved in the browser
+    // by earlier versions.
+    advanced_disable_flags: true,
   })
 }
 
@@ -49,13 +64,10 @@ export function track<E extends AnalyticsEvent>(
   posthog.capture(event, properties)
 }
 
-/** Ties this browser's events to the signed-in learner with the Supabase user id. */
-export function identify(
-  userId: string,
-  personProperties: Record<string, string>
-) {
+/** Ties this browser's events to the signed-in learner with the Supabase user id, and only that. */
+export function identify(userId: string) {
   if (!posthogKey || posthog.get_distinct_id() === userId) return
-  posthog.identify(userId, personProperties)
+  posthog.identify(userId)
 }
 
 export function resetAnalytics() {

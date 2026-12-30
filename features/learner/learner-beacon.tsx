@@ -29,20 +29,15 @@ function write(storage: Storage, key: string, value: string) {
  */
 type LearnerBeaconProps = {
   userId: string
-  email: string
-  fullName: string
 }
 
-export function LearnerBeacon({ userId, email, fullName }: LearnerBeaconProps) {
+export function LearnerBeacon({ userId }: LearnerBeaconProps) {
   useEffect(() => {
     // A different learner on this device: start a fresh anonymous profile before identifying, so
     // the previous learner's events never merge into this one.
     const previous = read(localStorage, USER_KEY)
     if (previous && previous !== userId) resetAnalytics()
-    identify(userId, {
-      ...(email ? { email } : {}),
-      ...(fullName ? { name: fullName } : {}),
-    })
+    identify(userId)
     write(localStorage, USER_KEY, userId)
 
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone
@@ -52,7 +47,7 @@ export function LearnerBeacon({ userId, email, fullName }: LearnerBeaconProps) {
         if (saved) write(sessionStorage, ZONE_KEY, `${userId}:${zone}`)
       })
       .catch(() => {})
-  }, [userId, email, fullName])
+  }, [userId])
 
   return null
 }

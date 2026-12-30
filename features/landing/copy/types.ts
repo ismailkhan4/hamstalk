@@ -85,6 +85,7 @@ export type LandingCopy = {
   }
   footer: {
     links: { week: string; levels: string; buddy: string; faq: string }
+    legal: { privacy: string; terms: string; notice: string }
     note: string
   }
 }

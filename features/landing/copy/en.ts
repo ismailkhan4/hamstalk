@@ -138,6 +138,7 @@ export const en: CopyFor = (story) => {
         buddy: "Hamsti",
         faq: "FAQ",
       },
+      legal: { privacy: "Privacy", terms: "Terms", notice: "Legal notice" },
       note: `${lead.name}, ${helper.name}, ${friend.name} and ${company} are made up. Your ${lang} won’t be.`,
     },
   }

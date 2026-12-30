@@ -7,6 +7,7 @@ import { OfflineBanner } from "@/components/pwa/offline-banner"
 import { ServiceWorkerRegister } from "@/components/pwa/service-worker-register"
 import { ThemeProvider } from "@/components/theme-provider"
 import { DEFAULT_LOCALE } from "@/lib/i18n"
+import { publicOrigin } from "@/lib/site-origin"
 import { cn } from "@/lib/utils"
 
 /** Headings, numbers and celebrations: round and bouncy. */
@@ -29,17 +30,9 @@ const mono = JetBrains_Mono({
   display: "swap",
 })
 
-/** Makes canonical, alternate-language and Open Graph URLs absolute. */
-function metadataBase() {
-  try {
-    return new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://hamstalk.com")
-  } catch {
-    return new URL("https://hamstalk.com")
-  }
-}
-
 export const metadata: Metadata = {
-  metadataBase: metadataBase(),
+  // Makes canonical, alternate-language and Open Graph URLs absolute.
+  metadataBase: new URL(publicOrigin()),
   title: {
     default: "Hamstalk · Learn German. Join the team.",
     template: "%s · Hamstalk",
@@ -47,6 +40,7 @@ export const metadata: Metadata = {
   description:
     "The German course for software engineers joining a German-speaking team.",
   applicationName: "Hamstalk",
+  twitter: { card: "summary_large_image" },
   icons: { apple: "/icons/apple-touch-icon.png" },
 }
 

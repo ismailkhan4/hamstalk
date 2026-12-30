@@ -9,6 +9,7 @@ import { Alert } from "@/components/feedback/alert"
 import { Field } from "@/components/forms/field"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { LEGAL_PATHS } from "@/lib/legal"
 
 import { signUpSchema, type SignUpValues } from "../schemas"
 import type { AuthAction, AuthError } from "../types"
@@ -110,6 +111,23 @@ export function SignUpForm({
       >
         Create account
       </Button>
+      <p className="mt-4 text-center text-sm text-secondary-text">
+        By creating an account you agree to the{" "}
+        <Link
+          href={LEGAL_PATHS.terms}
+          className="font-semibold text-primary-text underline underline-offset-[3px]"
+        >
+          terms
+        </Link>
+        . The{" "}
+        <Link
+          href={LEGAL_PATHS.privacy}
+          className="font-semibold text-primary-text underline underline-offset-[3px]"
+        >
+          privacy policy
+        </Link>{" "}
+        says what we store and why.
+      </p>
       <p className="mt-5 text-center text-[0.9375rem] text-secondary-text">
         Already have an account?{" "}
         <Link

@@ -16,6 +16,7 @@ import {
 } from "@/features/reminders/send"
 import { trackServer } from "@/lib/analytics/server"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { configuredOrigin } from "@/lib/site-origin"
 
 export const maxDuration = 60
 
@@ -45,7 +46,7 @@ async function run(request: Request) {
   const { data: due, error } = await supabase.rpc("reminders_due", {})
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
-  const origin = process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin
+  const origin = configuredOrigin() ?? new URL(request.url).origin
   const canPush = pushConfigured()
   const canEmail = emailConfigured()
   const stats = new Map<
