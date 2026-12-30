@@ -2,7 +2,8 @@ import "server-only"
 
 import { redirect } from "next/navigation"
 
-import { getUnit } from "@/content/courses/de/curriculum"
+import { getUnit } from "@/content/courses/catalogue"
+import { hasUnit } from "@/content/courses/tracks"
 import { TICKET_UNIT_ID } from "@/content/courses/de/team-tasks"
 import { loadLearner } from "@/features/learner/load-learner"
 import { isUnitCompleted } from "@/features/path/model"
@@ -12,6 +13,11 @@ export async function loadTaskLearner(path: string) {
   const learner = await loadLearner(path)
   if (learner === "database-not-ready") return learner
   const unit = getUnit(TICKET_UNIT_ID)
-  if (!unit || !isUnitCompleted(unit, learner.progress)) redirect("/team")
+  if (
+    !unit ||
+    !hasUnit(learner.track, unit.id) ||
+    !isUnitCompleted(unit, learner.progress)
+  )
+    redirect("/team")
   return learner
 }

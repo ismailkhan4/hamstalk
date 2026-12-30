@@ -5,7 +5,8 @@ import { notFound } from "next/navigation"
 
 import { EmptyState } from "@/components/feedback/empty-state"
 import { buttonVariants } from "@/components/ui/button-variants"
-import { findLesson } from "@/content/courses/de/curriculum"
+import { findLesson } from "@/content/courses/catalogue"
+import { hasUnit } from "@/content/courses/tracks"
 import { buyAction, drainAkkuAction } from "@/features/economy/actions"
 import { loadEconomy } from "@/features/economy/data"
 import { enableRemindersAction } from "@/features/reminders/actions"
@@ -49,6 +50,13 @@ export default async function LessonPage({ params }: Props) {
 
   const learner = await loadLearner(`/learn/${lessonId}`)
   if (learner === "database-not-ready") return <DatabaseNotReady />
+
+  // Lessons of another story open once the learner switches to it; ones they started stay open.
+  if (
+    !hasUnit(learner.track, meta.unit.id) &&
+    !learner.progress.some((entry) => entry.lessonId === lessonId)
+  )
+    notFound()
 
   const supabase = await createClient()
   const lesson = (await loadRunnableLesson(supabase, lessonId))?.lesson
@@ -98,6 +106,7 @@ export default async function LessonPage({ params }: Props) {
       }}
       replay={state.status === "completed"}
       upNext={upNextAfter(
+        learner.track,
         learner.preferences.startLevel,
         learner.progress,
         lessonId

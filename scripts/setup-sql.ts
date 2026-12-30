@@ -38,6 +38,7 @@ const ORDER = [
   "audio",
   "more_languages",
   "course_content",
+  "learner_course",
 ]
 
 const folder = process.argv[2]

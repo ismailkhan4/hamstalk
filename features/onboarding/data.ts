@@ -28,6 +28,8 @@ const rowSchema = z.object({
   onboarding_step: z.enum(ONBOARDING_STEPS),
   onboarded_at: z.string().nullable(),
   created_at: z.string(),
+  course_id: z.string().default(emptyPreferences.courseId),
+  story_id: z.string().default(emptyPreferences.storyId),
 })
 
 export class DatabaseNotReadyError extends Error {
@@ -54,9 +56,8 @@ export async function loadPreferences(
 ): Promise<Preferences> {
   const { data, error } = await supabase
     .from("learner_preferences")
-    .select(
-      "goal, start_level, contexts, daily_minutes, reminder_enabled, reminder_time, onboarding_step, onboarded_at, created_at"
-    )
+    // Every column: the course and story are missing until learner_course.sql is applied.
+    .select("*")
     .eq("user_id", userId)
     .maybeSingle()
   if (isMissingTable(error)) throw new DatabaseNotReadyError()
@@ -72,6 +73,8 @@ export async function loadPreferences(
     dailyMinutes: row.daily_minutes,
     reminderEnabled: row.reminder_enabled,
     reminderTime: toReminderTime(row.reminder_time),
+    courseId: row.course_id,
+    storyId: row.story_id,
     onboardedAt: row.onboarded_at,
     startedAt: row.created_at,
     step: row.onboarding_step,

@@ -4,7 +4,7 @@ import { Check, Languages } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 
-import { ACTIVE_COURSE, TARGET_LANG } from "@/content/courses"
+import { useCourse } from "@/content/courses/context"
 import { Alert } from "@/components/feedback/alert"
 import { AnswerOption } from "@/components/exercises/answer-option"
 import { Avatar, type Person } from "@/components/learning/avatar"
@@ -45,6 +45,7 @@ export function StandupSession({
   initials,
   onComplete,
 }: StandupSessionProps) {
+  const course = useCourse()
   const router = useRouter()
   const first = standup.prompts[0]?.ask
   const [index, setIndex] = useState(0)
@@ -289,8 +290,8 @@ export function StandupSession({
       ) : result === "right" ? (
         <FeedbackFooter
           result="correct"
-          title={rightTitle(ACTIVE_COURSE, index)}
-          titleLang={TARGET_LANG}
+          title={rightTitle(course, index)}
+          titleLang={course.lang}
           action={
             <Button size="lg" onClick={next} disabled={saving}>
               {last ? "Finish standup" : "Continue"}

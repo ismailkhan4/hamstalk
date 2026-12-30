@@ -1,12 +1,12 @@
 import { Hammer } from "lucide-react"
 import Link from "next/link"
 
-import { TARGET_LANG } from "@/content/courses"
+import type { Course } from "@/content/courses"
 import { Avatar } from "@/components/learning/avatar"
 import { TargetText } from "@/components/learning/target-text"
 import { Button } from "@/components/ui/button"
 import { buttonVariants } from "@/components/ui/button-variants"
-import { isLessonAvailable } from "@/content/courses/de/availability"
+import { isLessonAvailable } from "@/content/courses/catalogue"
 import type { NextLesson } from "@/features/path/model"
 import { cn } from "@/lib/utils"
 
@@ -14,12 +14,14 @@ type MissionCardProps = {
   next: NextLesson
   missionNumber: number | null
   firstName: string
+  course: Course
 }
 
 export function MissionCard({
   next,
   missionNumber,
   firstName,
+  course,
 }: MissionCardProps) {
   const { unit, lesson, index, resumeAt } = next
   const open = isLessonAvailable(lesson.id)
@@ -50,7 +52,7 @@ export function MissionCard({
       </p>
       <h2
         id="mission-title"
-        lang={lesson.titleInTarget ? TARGET_LANG : undefined}
+        lang={lesson.titleInTarget ? course.lang : undefined}
         className={cn(
           "mt-2",
           lesson.titleInTarget

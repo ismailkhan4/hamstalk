@@ -11,7 +11,10 @@ export const metadata: Metadata = { title: "Vocabulary review" }
 export default async function ReviewPage() {
   const learner = await loadLearner("/review")
   if (learner === "database-not-ready") return <DatabaseNotReady />
-  const overview = await loadReviewOverview(await createClient())
+  const overview = await loadReviewOverview(
+    await createClient(),
+    learner.track.course.id
+  )
 
   return (
     <ReviewClient

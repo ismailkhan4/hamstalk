@@ -1,6 +1,6 @@
-import { levels } from "@/content/courses/de/curriculum"
-import { isLessonAvailable } from "@/content/courses/de/availability"
-import { lessons } from "@/content/courses/de/lessons/registry"
+import { a1Units } from "@/features/path/model"
+import { getLesson, isLessonAvailable } from "@/content/courses/catalogue"
+import type { Track } from "@/content/courses/tracks"
 import { matchesQuery, type Phrase } from "@/features/phrasebook/search"
 
 export const MAX_QUERY_LENGTH = 80
@@ -44,37 +44,39 @@ export function resultCount(results: SearchResults) {
 }
 
 /**
- * Searches what Hamstalk really has: the A1 lessons (planned ones are labelled), the words taught in
+ * Searches what the learner’s course really has: the A1 lessons (planned ones are labelled), the words taught in
  * finished lesson content, and the learner's saved phrases. German matches with or without umlauts.
  */
 export function searchAll(
+  track: Track,
   query: string,
   savedPhrases: Phrase[]
 ): SearchResults {
   if (!query) return { lessons: [], words: [], phrases: [] }
 
-  const lessonHits = levels
-    .filter((level) => level.code === "A1")
-    .flatMap((level) => level.units)
-    .flatMap((unit) =>
-      unit.lessons.flatMap((lesson) => {
-        const text = `${lesson.title} ${lesson.goal} ${unit.title}`
-        if (!matchesQuery(text, query)) return []
-        const available = isLessonAvailable(lesson.id)
-        return [
-          {
-            id: lesson.id,
-            title: lesson.title,
-            titleInTarget: lesson.kind === "lesson" && lesson.titleInTarget,
-            detail: `Unit ${unit.number} · ${unit.title}${available ? "" : " · planned"}`,
-            href: available
-              ? `/learn/${lesson.id}`
-              : `/path?level=${unit.level.toLowerCase()}#${unit.id}`,
-            available,
-          },
-        ]
-      })
-    )
+  const units = a1Units(track)
+  const lessons = units
+    .flatMap((unit) => unit.lessons)
+    .flatMap(({ id }) => getLesson(id) ?? [])
+  const lessonHits = units.flatMap((unit) =>
+    unit.lessons.flatMap((lesson) => {
+      const text = `${lesson.title} ${lesson.goal} ${unit.title}`
+      if (!matchesQuery(text, query)) return []
+      const available = isLessonAvailable(lesson.id)
+      return [
+        {
+          id: lesson.id,
+          title: lesson.title,
+          titleInTarget: lesson.kind === "lesson" && lesson.titleInTarget,
+          detail: `Unit ${unit.number} · ${unit.title}${available ? "" : " · planned"}`,
+          href: available
+            ? `/learn/${lesson.id}`
+            : `/path?level=${unit.level.toLowerCase()}#${unit.id}`,
+          available,
+        },
+      ]
+    })
+  )
 
   const seen = new Set<string>()
   const wordHits = lessons.flatMap((lesson) =>

@@ -9,7 +9,7 @@ import { EmptyState } from "@/components/feedback/empty-state"
 import { TargetText } from "@/components/learning/target-text"
 import { Button } from "@/components/ui/button"
 import { buttonVariants } from "@/components/ui/button-variants"
-import { ACTIVE_COURSE, TARGET_LANG } from "@/content/courses"
+import { useCourse } from "@/content/courses/context"
 import { optionOrder } from "@/features/lessons/engine/shuffle"
 import { cn } from "@/lib/utils"
 
@@ -52,6 +52,7 @@ function Card({
   onPick: (selection: number) => void
   onExplain?: (mistake: Mistake) => Promise<ExplainResult>
 }) {
+  const course = useCourse()
   const learned = state.learned
   return (
     <li className="border-b border-border-subtle py-6">
@@ -119,7 +120,7 @@ function Card({
                 Try it again:
               </p>
               {mistake.retry?.fill && (
-                <p lang={TARGET_LANG} className="mt-2 font-voice text-xl">
+                <p lang={course.lang} className="mt-2 font-voice text-xl">
                   {mistake.retry.fill.before} … {mistake.retry.fill.after}
                 </p>
               )}
@@ -161,7 +162,7 @@ function Card({
               >
                 {state.error ??
                   (state.result
-                    ? `${state.result.correct ? `${ACTIVE_COURSE.phrases.right[0]} ` : "Not quite. "}${state.result.note}`
+                    ? `${state.result.correct ? `${course.phrases.right[0]} ` : "Not quite. "}${state.result.note}`
                     : "")}
               </p>
             </div>

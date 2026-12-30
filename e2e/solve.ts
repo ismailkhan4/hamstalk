@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test"
 
-import { ACTIVE_COURSE, type Course } from "@/content/courses"
+import { DEFAULT_COURSE, type Course } from "@/content/courses"
 import {
   personalise,
   type Exercise,
@@ -105,7 +105,7 @@ export async function openLesson(page: Page, lessonId: string) {
 export async function expectLessonDone(
   page: Page,
   kind: Lesson["kind"],
-  course: Course = ACTIVE_COURSE
+  course: Course = DEFAULT_COURSE
 ) {
   const { lessonDone, reviewDone } = course.phrases
   await expect(

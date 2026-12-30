@@ -14,7 +14,7 @@ export default async function PracticePage() {
   if (learner === "database-not-ready") return <DatabaseNotReady />
   const supabase = await createClient()
   const [overview, expressPassed] = await Promise.all([
-    loadReviewOverview(supabase),
+    loadReviewOverview(supabase, learner.track.course.id),
     loadExpressPassed(supabase),
   ])
 
@@ -24,6 +24,7 @@ export default async function PracticePage() {
       email={learner.user.email}
       counts={learner.counts}
       overview={overview}
+      track={learner.track}
       progress={learner.progress}
       expressPassed={expressPassed}
     />

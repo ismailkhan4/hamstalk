@@ -1,4 +1,4 @@
-import { getUnit } from "@/content/courses/de/curriculum"
+import { getUnit } from "@/content/courses/catalogue"
 import { getStandup } from "@/content/courses/de/standup"
 import { isUnitCompleted, type LessonProgress } from "@/features/path/model"
 

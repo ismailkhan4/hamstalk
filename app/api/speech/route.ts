@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server"
 
-import { ACTIVE_COURSE, COURSES } from "@/content/courses"
+import { DEFAULT_COURSE, COURSES } from "@/content/courses"
 import { createClient } from "@/lib/supabase/server"
 import { transcribe } from "@/lib/stt/elevenlabs"
 
@@ -25,7 +25,7 @@ export async function POST(request: NextRequest) {
   if (!(audio instanceof Blob) || audio.size === 0 || audio.size > MAX_BYTES)
     return NextResponse.json({ error: "invalid" }, { status: 400 })
   // Pages opened before courses existed don't send one.
-  const courseId = form?.get("course") ?? ACTIVE_COURSE.id
+  const courseId = form?.get("course") ?? DEFAULT_COURSE.id
   const course = typeof courseId === "string" && COURSES[courseId]
   if (!course) return NextResponse.json({ error: "invalid" }, { status: 400 })
 

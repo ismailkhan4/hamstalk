@@ -1,19 +1,17 @@
 import { Info } from "lucide-react"
 
-import { TARGET_LANG } from "@/content/courses"
+import type { Track } from "@/content/courses/tracks"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 
 import {
   contextsSummary,
-  goalFocus,
-  goalOptions,
   LEVELS,
-  levelOptions,
   type Preferences,
   type StartLevel,
 } from "../options"
 import { isPreviewLevel, missionsFor, missionsNote } from "../plan"
+import { useLearningWords } from "../use-learning-words"
 
 const statusBadge = {
   available: { tone: "success", label: "Available" },
@@ -30,28 +28,32 @@ const trackLabels: Record<StartLevel, string> = {
 }
 
 export function PlanStep({
+  track,
   preferences,
   firstName,
 }: {
+  track: Track
   preferences: Preferences
   firstName: string
 }) {
+  const { course, story } = track
+  const words = useLearningWords()
   const level = preferences.startLevel ?? "beginner"
   const goal = preferences.goal ?? "work"
-  const missions = missionsFor(level, firstName)
-  const preview = isPreviewLevel(level)
+  const missions = missionsFor(track, level, firstName)
+  const preview = isPreviewLevel(track, level)
   const daily = preferences.dailyMinutes ?? 15
 
   const facts = [
-    ["Starting level", levelOptions[level].short],
-    ["Main goal", goalOptions[goal].short],
+    ["Starting level", words.levels[level].short],
+    ["Main goal", words.goals[goal].short],
     [
       "Daily goal",
       `${daily} min a day${preferences.reminderEnabled && preferences.reminderTime ? `, reminder ${preferences.reminderTime}` : ""}`,
     ],
     [
       "Practising first",
-      contextsSummary(preferences.contexts) ?? "A mix of everything",
+      contextsSummary(preferences.contexts, words) ?? "A mix of everything",
     ],
   ]
 
@@ -61,8 +63,8 @@ export function PlanStep({
         Your journey starts here.
       </h1>
       <p className="mt-3 max-w-[56ch] text-body-lg text-secondary-text">
-        Here’s how your first days at Kaffeesatz GmbH begin, built from your
-        answers. You can change any of it later.
+        Here’s how your first days at {story.world.company} begin, built from
+        your answers. You can change any of it later.
       </p>
       <dl className="mt-8 grid grid-cols-2 border-y border-border sm:grid-cols-4">
         {facts.map(([label, value]) => (
@@ -79,11 +81,11 @@ export function PlanStep({
             {preview ? "Your first units" : "Your first missions"}
           </h2>
           <p className="text-sm text-secondary-text">
-            Focus: <b className="text-foreground">{goalFocus[goal]}</b>
+            Focus: <b className="text-foreground">{words.goals[goal].focus}</b>
           </p>
         </div>
         <p className="mt-2 max-w-[60ch] text-sm text-secondary-text">
-          {missionsNote(level, missions)}
+          {missionsNote(track, level, missions)}
         </p>
         <ol className="relative mt-6 flex flex-col gap-1 pl-8">
           <span
@@ -125,13 +127,15 @@ export function PlanStep({
                 </p>
                 <p
                   className="mt-1 font-bold"
-                  lang={mission.titleInTarget ? TARGET_LANG : undefined}
+                  lang={mission.titleInTarget ? course.lang : undefined}
                 >
                   {mission.title}
                 </p>
-                <p lang={TARGET_LANG} className="font-voice text-[1.0625rem]">
-                  {mission.target}
-                </p>
+                {mission.target && (
+                  <p lang={course.lang} className="font-voice text-[1.0625rem]">
+                    {mission.target}
+                  </p>
+                )}
                 <p className="text-sm text-muted-foreground">
                   {mission.native}
                 </p>

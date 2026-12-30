@@ -4,7 +4,7 @@ import { ArrowLeft, Check, Languages, X } from "lucide-react"
 import Link from "next/link"
 import { useState } from "react"
 
-import { TARGET_LANG } from "@/content/courses"
+import { useCourse } from "@/content/courses/context"
 import { AnswerOption } from "@/components/exercises/answer-option"
 import { AppShell } from "@/components/layout/app-shell"
 import { Avatar } from "@/components/learning/avatar"
@@ -23,6 +23,7 @@ type Props = {
 const personalise = (text: string, name: string) => text.replaceAll("%N", name)
 
 export function ChatScreen({ shell, firstName }: Props) {
+  const course = useCourse()
   const [translation, setTranslation] = useState(false)
   const [mode, setMode] = useState<"choose" | "write">("choose")
   const [picked, setPicked] = useState<number | null>(null)
@@ -238,7 +239,7 @@ export function ChatScreen({ shell, firstName }: Props) {
                 </label>
                 <textarea
                   id="own-reply"
-                  lang={TARGET_LANG}
+                  lang={course.lang}
                   rows={3}
                   value={draft}
                   onChange={(event) => setDraft(event.target.value)}

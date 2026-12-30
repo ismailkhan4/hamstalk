@@ -2,7 +2,8 @@ import "server-only"
 
 import { z } from "zod"
 
-import { getLesson } from "@/content/courses/de/lessons/registry"
+import { getLesson } from "@/content/courses/catalogue"
+import { inCourse } from "@/features/learner/in-course"
 import { isMissingTable } from "@/features/onboarding/data"
 import type { createClient } from "@/lib/supabase/server"
 
@@ -19,11 +20,16 @@ const rowSchema = z.object({
 })
 
 /** Saved phrases, newest first, with the topic and example sentence read from the lesson they came from. */
-export async function loadPhrasebook(supabase: Supabase): Promise<Phrase[]> {
-  const { data, error } = await supabase
-    .from("saved_phrases")
-    .select("phrase_key, lesson_id, de, en, created_at")
-    .order("created_at", { ascending: false })
+export async function loadPhrasebook(
+  supabase: Supabase,
+  courseId: string
+): Promise<Phrase[]> {
+  const { data, error } = await inCourse(
+    supabase
+      .from("saved_phrases")
+      .select("phrase_key, lesson_id, de, en, created_at"),
+    courseId
+  ).order("created_at", { ascending: false })
   if (isMissingTable(error)) return []
   if (error)
     throw new Error(

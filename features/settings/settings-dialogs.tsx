@@ -17,6 +17,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
+import type { TrackIds } from "@/content/courses/tracks"
+import { CoursePicker } from "@/features/onboarding/components/course-picker"
 import { PasswordInput } from "@/features/auth/components/password-input"
 import {
   profileSchema,
@@ -27,9 +29,8 @@ import {
 import {
   GOALS,
   LEVELS,
-  goalOptions,
-  levelOptions,
   type Goal,
+  type LearningWords,
   type StartLevel,
 } from "@/features/onboarding/options"
 
@@ -137,12 +138,14 @@ function ChoiceDialog<T extends string>({
   )
 }
 
-export function GoalDialog(
-  props: DialogProps & {
-    current: Goal | null
-    onSave: (goal: Goal) => Promise<SettingsResult>
-  }
-) {
+export function GoalDialog({
+  words,
+  ...props
+}: DialogProps & {
+  words: LearningWords
+  current: Goal | null
+  onSave: (goal: Goal) => Promise<SettingsResult>
+}) {
   return (
     <ChoiceDialog
       {...props}
@@ -150,28 +153,101 @@ export function GoalDialog(
       description="Your next missions follow your goal. Lessons you’ve finished and your words stay as they are."
       name="goal"
       values={GOALS}
-      labels={(goal) => goalOptions[goal]}
+      labels={(goal) => words.goals[goal]}
       confirmLabel="Change goal"
     />
   )
 }
 
-export function LevelDialog(
-  props: DialogProps & {
-    current: StartLevel | null
-    onSave: (level: StartLevel) => Promise<SettingsResult>
-  }
-) {
+export function LevelDialog({
+  words,
+  ...props
+}: DialogProps & {
+  words: LearningWords
+  current: StartLevel | null
+  onSave: (level: StartLevel) => Promise<SettingsResult>
+}) {
   return (
     <ChoiceDialog
       {...props}
       title="Change your starting level?"
-      description="This changes where your path begins. Lessons you’ve finished and your words stay as they are. Only A1 Units 1 to 3 have lessons so far."
+      description="This changes where your path begins. Lessons you’ve finished and your words stay as they are. Only A1 has lessons so far."
       name="level"
       values={LEVELS}
-      labels={(level) => levelOptions[level]}
+      labels={(level) => words.levels[level]}
       confirmLabel="Change level"
     />
+  )
+}
+
+export function CourseDialog({
+  open,
+  onOpenChange,
+  current,
+  choices,
+  onSave,
+}: DialogProps & {
+  current: TrackIds
+  choices: readonly TrackIds[]
+  onSave: (ids: TrackIds) => Promise<SettingsResult>
+}) {
+  const [picked, setPicked] = useState(current)
+  const [saving, setSaving] = useState(false)
+  const [failure, setFailure] = useState<Failure | null>(null)
+  const same =
+    picked.courseId === current.courseId && picked.storyId === current.storyId
+
+  async function save() {
+    setSaving(true)
+    setFailure(null)
+    const result = await onSave(picked)
+    setSaving(false)
+    if (result.ok) onOpenChange(false)
+    else setFailure(result)
+  }
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (next) {
+          setPicked(current)
+          setFailure(null)
+        }
+        onOpenChange(next)
+      }}
+    >
+      <DialogContent>
+        <DialogTitle>Change what you’re learning?</DialogTitle>
+        <DialogDescription>
+          Your lessons, words and level in each language are kept, so you can
+          switch back any time. Your streak and nuts stay the same.
+        </DialogDescription>
+        <div className="mt-5">
+          <CoursePicker
+            name="settings"
+            value={picked}
+            choices={choices}
+            onChange={setPicked}
+          />
+        </div>
+        <Failed failure={failure} />
+        <DialogActions>
+          <DialogClose render={<Button variant="outline" size="lg" />}>
+            Cancel
+          </DialogClose>
+          <Button
+            size="lg"
+            onClick={save}
+            loading={saving}
+            loadingText="Saving…"
+            disabled={same}
+          >
+            Switch
+          </Button>
+        </DialogActions>
+      </DialogContent>
+    </Dialog>
   )
 }
 

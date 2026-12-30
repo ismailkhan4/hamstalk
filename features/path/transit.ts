@@ -1,10 +1,6 @@
-import {
-  getLevel,
-  type CefrLevel,
-  type LessonMeta,
-  type Unit,
-} from "@/content/courses/de/curriculum"
-import { isLessonAvailable } from "@/content/courses/de/availability"
+import { levelOf, type Track } from "@/content/courses/tracks"
+import type { CefrLevel, LessonMeta, Unit } from "@/content/courses/map"
+import { isLessonAvailable } from "@/content/courses/catalogue"
 import type { StartLevel } from "@/features/onboarding/options"
 import { standupState, type StandupState } from "@/features/team/model"
 
@@ -63,17 +59,24 @@ export type Line = {
 }
 
 export function transitLine(
+  track: Track,
   levelCode: CefrLevel,
   startLevel: StartLevel | null,
   progress: LessonProgress[],
   completedStandups: string[],
   expressPassed: readonly string[] = []
 ): Line {
-  const level = getLevel(levelCode)
-  const sections = level.units.map((unit): Section => {
-    const status = unitStatus(unit, startLevel, progress)
+  const units = levelOf(track, levelCode)?.units ?? []
+  const sections = units.map((unit): Section => {
+    const status = unitStatus(track, unit, startLevel, progress)
     const stations = unit.lessons.map((lesson): Station => {
-      const lessonState = lessonStatus(lesson, unit, startLevel, progress)
+      const lessonState = lessonStatus(
+        track,
+        lesson,
+        unit,
+        startLevel,
+        progress
+      )
       return {
         lesson,
         status: lessonState,

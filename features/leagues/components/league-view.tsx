@@ -4,7 +4,7 @@ import { ArrowRight } from "lucide-react"
 import Link from "next/link"
 
 import { buttonVariants } from "@/components/ui/button-variants"
-import { ACTIVE_COURSE, TARGET_LANG } from "@/content/courses"
+import { useCourse } from "@/content/courses/context"
 import { Mascot } from "@/features/celebrations/mascot"
 import { MASCOT_NAME } from "@/features/celebrations/mascot-name"
 import { useNow } from "@/features/economy/use-now"
@@ -33,6 +33,7 @@ export function LeagueView({
   /** The friends table, when friends are on. */
   friends?: React.ReactNode
 }) {
+  const course = useCourse()
   const now = useNow(60_000)
   const left = Date.parse(league.endsAt) - now
   const me = league.table.find((row) => row.me)
@@ -51,18 +52,18 @@ export function LeagueView({
         <DivisionCrest division={league.division} size={64} />
         <div className="min-w-0">
           <p className="text-sm font-extrabold tracking-wider text-muted-foreground uppercase">
-            <span lang={TARGET_LANG}>{ACTIVE_COURSE.phrases.league}</span> ·
-            division {league.division} of {DIVISIONS}
+            <span lang={course.lang}>{course.phrases.league}</span> · division{" "}
+            {league.division} of {DIVISIONS}
           </p>
           <h1
-            lang={TARGET_LANG}
+            lang={course.lang}
             className="font-display text-h1 leading-tight font-semibold"
           >
-            {divisionName(league.division)}
+            {divisionName(course, league.division)}
           </h1>
           <p className="font-semibold text-secondary-text">
-            <span lang={TARGET_LANG}>{ACTIVE_COURSE.phrases.finalWhistle}</span>{" "}
-            in {timeLeft(left)}
+            <span lang={course.lang}>{course.phrases.finalWhistle}</span> in{" "}
+            {timeLeft(left)}
             {me
               ? ` · you’re ${ordinal(me.rank)} of ${league.table.length}`
               : ""}
@@ -80,8 +81,10 @@ export function LeagueView({
           </h2>
           <p className="mt-1 max-w-[46ch] font-semibold text-muted-foreground">
             Any lesson or review counts. You’ll be placed with other learners in{" "}
-            <span lang={TARGET_LANG}>{divisionName(league.division)}</span>, and
-            your XP this week decides where you finish.
+            <span lang={course.lang}>
+              {divisionName(course, league.division)}
+            </span>
+            , and your XP this week decides where you finish.
           </p>
           <Link
             href="/home"
@@ -100,8 +103,7 @@ export function LeagueView({
         className="rounded-3xl bg-background-subtle p-5"
       >
         <h2 id="how-league" className="font-display text-lg font-semibold">
-          How the <span lang={TARGET_LANG}>{ACTIVE_COURSE.phrases.league}</span>{" "}
-          works
+          How the <span lang={course.lang}>{course.phrases.league}</span> works
         </h2>
         <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-5 text-sm font-semibold text-secondary-text">
           <li>
@@ -114,8 +116,8 @@ export function LeagueView({
           </li>
           <li>
             Ten divisions, from{" "}
-            <span lang={TARGET_LANG}>{divisionName(1)}</span> up to the{" "}
-            <span lang={TARGET_LANG}>{divisionName(DIVISIONS)}</span>.
+            <span lang={course.lang}>{divisionName(course, 1)}</span> up to the{" "}
+            <span lang={course.lang}>{divisionName(course, DIVISIONS)}</span>.
           </li>
           {pacers && (
             <li>

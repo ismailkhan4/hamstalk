@@ -2,6 +2,7 @@
 
 import type { Preferences } from "@/features/onboarding/options"
 
+import type { TrackIds } from "@/content/courses/tracks"
 import { ReminderSettings } from "@/features/reminders/components/reminder-settings"
 
 import type { SettingsResult } from "./actions"
@@ -14,13 +15,21 @@ const preferences: Preferences = {
   dailyMinutes: 15,
   reminderEnabled: true,
   reminderTime: "18:00",
+  courseId: "de",
+  storyId: "office",
   onboardedAt: "2026-10-12T08:00:00Z",
   startedAt: "2026-10-12T08:00:00Z",
   step: "plan",
 }
 
 /** Development preview: every action succeeds, or fails with a message when `fail` is set. */
-export function SettingsPreview({ fail }: { fail: boolean }) {
+export function SettingsPreview({
+  fail,
+  choices,
+}: {
+  fail: boolean
+  choices?: readonly TrackIds[]
+}) {
   const outcome = async (message?: string): Promise<SettingsResult> =>
     fail
       ? {
@@ -38,6 +47,7 @@ export function SettingsPreview({ fail }: { fail: boolean }) {
         counts: { phrases: 6, mistakes: 3, due: 6 },
       }}
       preferences={preferences}
+      choices={choices}
       exportHref="/icon.svg"
       reminders={
         <ReminderSettings

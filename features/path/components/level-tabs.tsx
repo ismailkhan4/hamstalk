@@ -1,22 +1,28 @@
 import { Lock } from "lucide-react"
 import Link from "next/link"
 
-import { levels, type CefrLevel } from "@/content/courses/de/curriculum"
+import type { Track } from "@/content/courses/tracks"
+import type { CefrLevel } from "@/content/courses/map"
 import { cn } from "@/lib/utils"
 
 import { LINE_NUMBER } from "../transit"
 import { LINE_COLOR } from "./transit-line"
 
-type LevelTabsProps = { selected: CefrLevel; home: CefrLevel; basePath: string }
+type LevelTabsProps = {
+  track: Track
+  selected: CefrLevel
+  home: CefrLevel
+  basePath: string
+}
 
 /**
  * One tab per line, like line badges on a station sign. Links rather than ARIA tabs: each level
  * is its own URL, so it can be shared and reloaded.
  */
-export function LevelTabs({ selected, home, basePath }: LevelTabsProps) {
+export function LevelTabs({ track, selected, home, basePath }: LevelTabsProps) {
   return (
     <nav aria-label="Lines" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-      {levels.map((level) => {
+      {track.levels.map((level) => {
         const active = level.code === selected
         return (
           <Link

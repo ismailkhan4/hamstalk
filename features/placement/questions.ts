@@ -1,3 +1,5 @@
+import type { Course } from "@/content/courses"
+
 export type PlacementSkill = "Vocabulary" | "Grammar" | "Reading" | "Listening"
 
 export type PlacementQuestion = {
@@ -102,3 +104,8 @@ export const placementQuestions: PlacementQuestion[] = [
     correct: 0,
   },
 ]
+
+/** The check only has questions in German so far. */
+export function hasPlacement(course: Pick<Course, "id">) {
+  return course.id === "de"
+}

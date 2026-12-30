@@ -1,15 +1,13 @@
 import { NotebookPen, Target, Zap } from "lucide-react"
 import Link from "next/link"
 
+import type { Story } from "@/content/courses"
+import type { Track } from "@/content/courses/tracks"
 import { Avatar } from "@/components/learning/avatar"
 import { initialsFor } from "@/components/learning/team-badge"
-import {
-  goalOptions,
-  levelOptions,
-  type Preferences,
-} from "@/features/onboarding/options"
+import { learningWords, type Preferences } from "@/features/onboarding/options"
 
-export function TeamCard({ name }: { name: string }) {
+export function TeamCard({ name, story }: { name: string; story: Story }) {
   return (
     <section
       aria-labelledby="team-title"
@@ -19,32 +17,33 @@ export function TeamCard({ name }: { name: string }) {
         className="flex shrink-0 [&>*]:shadow-[0_0_0_2.5px_var(--inset)] [&>*+*]:-ml-2"
         aria-hidden="true"
       >
-        <Avatar person="lf" initials="LF" size="lg" />
-        <Avatar person="jk" initials="JK" size="lg" />
-        <Avatar person="ao" initials="AÖ" size="lg" />
-        <Avatar person="aw" initials="AW" size="lg" />
+        {story.cast.slice(0, 4).map(({ id, initials }) => (
+          <Avatar key={id} person={id} initials={initials} size="lg" />
+        ))}
         <Avatar person="me" initials={initialsFor(name) || "?"} size="lg" />
       </span>
       <div className="mt-4 sm:mt-0">
         <h2 id="team-title" className="font-bold">
-          Your team at Kaffeesatz GmbH
+          Your team at {story.world.company}
         </h2>
-        <p className="mt-1 text-secondary-text">
-          Kaffeesatz GmbH is a small software company in Berlin, made up for
-          this course. Lena, Jonas, Aylin and Anna are your teammates. Each
-          lesson is a moment from your working day with them, and every unit
-          adds one line you can say at the 9:30 standup.
-        </p>
+        <p className="mt-1 text-secondary-text">{story.about}</p>
       </div>
     </section>
   )
 }
 
-export function PlanPanel({ preferences }: { preferences: Preferences }) {
+export function PlanPanel({
+  preferences,
+  track,
+}: {
+  preferences: Preferences
+  track: Track
+}) {
+  const words = learningWords(track.course, track.story)
   const rows = [
     [
       "Goal",
-      preferences.goal ? goalOptions[preferences.goal].title : "Not set",
+      preferences.goal ? words.goals[preferences.goal].title : "Not set",
     ],
     [
       "Daily target",
@@ -55,7 +54,7 @@ export function PlanPanel({ preferences }: { preferences: Preferences }) {
     [
       "Starting level",
       preferences.startLevel
-        ? levelOptions[preferences.startLevel].title
+        ? words.levels[preferences.startLevel].title
         : "Not set",
     ],
     ["Today", "Nothing yet today"],

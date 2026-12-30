@@ -9,6 +9,7 @@ export const french: Course = {
   language: "French",
   endonym: "Français",
   lang: "fr",
+  country: "France",
   locale: "fr-FR",
   phrases: {
     right: ["Exact !", "C’est ça !", "Très bien !"],
@@ -27,6 +28,12 @@ export const french: Course = {
     reviewDone: "Révision terminée !",
     unitDone: "Unité %U terminée !",
     greeting: "Bonjour, %N !",
+    welcome: "Bienvenue dans l’équipe !",
+    newToTeam: "Nouvelle recrue",
+    hello: "Bonjour",
+    morning: "Bonjour",
+    day: "Bonjour",
+    evening: "Bonsoir",
     perfect: "Parfait !",
     filler: "euh",
     youAreHere: "Vous êtes ici",
@@ -52,7 +59,11 @@ export const french: Course = {
     {
       id: "office",
       name: "Software office",
+      text: "Join a small tech team and get to know everyone.",
       world: { company: "Atelier Nuage", city: "Lyon" },
+      about:
+        "Atelier Nuage is a small software company in Lyon, made up for this course. Camille and Hugo are your teammates. Each lesson is a moment from your working day with them.",
+      you: "Frontend, from today",
       cast: [
         { id: "cl", name: "Camille L.", initials: "CL", role: "Team lead" },
         { id: "hp", name: "Hugo P.", initials: "HP", role: "Backend" },

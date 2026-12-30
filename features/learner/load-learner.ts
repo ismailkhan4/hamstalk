@@ -2,6 +2,8 @@ import "server-only"
 
 import { redirect } from "next/navigation"
 
+import { courseOf } from "@/content/courses"
+import type { Track } from "@/content/courses/tracks"
 import {
   DatabaseNotReadyError,
   loadPreferences,
@@ -14,11 +16,16 @@ import { requireUser, type SessionUser } from "@/lib/auth/session"
 import { firstName } from "@/lib/auth/user-name"
 import { createClient } from "@/lib/supabase/server"
 
+import { learnerTrack } from "./track"
+
 export type Learner = {
   user: SessionUser
   name: string
   firstName: string
   preferences: Preferences
+  /** The course and story they follow. */
+  track: Track
+  /** Lessons of that course only. */
   progress: LessonProgress[]
   counts: NotebookCounts
 }
@@ -35,11 +42,19 @@ export async function loadLearner(
   let preferences: Preferences
   let progress: LessonProgress[]
   let counts: NotebookCounts
+  let track: Track
   try {
-    ;[preferences, progress, counts] = await Promise.all([
-      loadPreferences(supabase, user.id),
-      loadLessonProgress(supabase),
-      loadNotebookCounts(supabase),
+    const everyLesson = loadLessonProgress(supabase)
+    // Awaited below; this only stops an early failure from being reported twice.
+    everyLesson.catch(() => {})
+    preferences = await loadPreferences(supabase, user.id)
+    track = learnerTrack(preferences)
+    const { id } = track.course
+    ;[progress, counts] = await Promise.all([
+      everyLesson.then((all) =>
+        all.filter((entry) => courseOf(entry.lessonId).id === id)
+      ),
+      loadNotebookCounts(supabase, id),
     ])
   } catch (error) {
     if (error instanceof DatabaseNotReadyError) return "database-not-ready"
@@ -53,6 +68,7 @@ export async function loadLearner(
     name: user.fullName || first,
     firstName: first,
     preferences,
+    track,
     progress,
     counts,
   }

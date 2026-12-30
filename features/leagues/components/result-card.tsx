@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 
 import { Button } from "@/components/ui/button"
-import { ACTIVE_COURSE, TARGET_LANG } from "@/content/courses"
+import { useCourse } from "@/content/courses/context"
 import { celebrate } from "@/features/celebrations/confetti"
 import { playFeedback } from "@/features/celebrations/feedback"
 import { Mascot } from "@/features/celebrations/mascot"
@@ -23,6 +23,7 @@ export function ResultCard({
   result: LeagueResult
   onSeen: (week: string) => Promise<void> | void
 }) {
+  const course = useCourse()
   const [open, setOpen] = useState(true)
   const next = Math.min(
     DIVISIONS,
@@ -49,10 +50,10 @@ export function ResultCard({
   if (!open) return null
   const title =
     result.result === "promoted"
-      ? ACTIVE_COURSE.phrases.promoted
+      ? course.phrases.promoted
       : result.result === "relegated"
-        ? ACTIVE_COURSE.phrases.relegated
-        : ACTIVE_COURSE.phrases.stayed
+        ? course.phrases.relegated
+        : course.phrases.stayed
 
   return (
     <section
@@ -78,20 +79,23 @@ export function ResultCard({
         </p>
         <h2
           id="result-title"
-          lang={TARGET_LANG}
+          lang={course.lang}
           className="font-display text-h2 leading-tight font-semibold"
         >
           {title}
         </h2>
         <p className="mt-1 font-semibold text-secondary-text">
           You finished {ordinal(result.rank)} in{" "}
-          <span lang={TARGET_LANG}>{divisionName(result.division)}</span>.{" "}
+          <span lang={course.lang}>
+            {divisionName(course, result.division)}
+          </span>
+          .{" "}
           {result.result === "promoted"
             ? "This week you play one division up, in "
             : result.result === "relegated"
               ? "A fresh start this week in "
               : "You stay in "}
-          <span lang={TARGET_LANG}>{divisionName(next)}</span>.
+          <span lang={course.lang}>{divisionName(course, next)}</span>.
         </p>
       </div>
       <DivisionCrest division={next} size={52} />

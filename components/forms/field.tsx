@@ -109,9 +109,10 @@ function Field({
           </p>
         ) : null}
         {helper && (
-          <p id={helperId} className="text-caption text-muted-foreground">
+          // A div, because a helper can be a list and a <p> can't hold one.
+          <div id={helperId} className="text-caption text-muted-foreground">
             {helper}
-          </p>
+          </div>
         )}
       </div>
     </FieldContext.Provider>

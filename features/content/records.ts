@@ -2,7 +2,7 @@ import { z } from "zod"
 
 import { castOf } from "@/content/courses"
 import type { Course } from "@/content/courses/types"
-import type { Level } from "@/content/courses/de/curriculum"
+import type { Level } from "@/content/courses/map"
 import { canonicalJson } from "@/features/lessons/pool/records"
 import {
   exerciseKeyAt,

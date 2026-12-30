@@ -1,7 +1,7 @@
 import { Check } from "lucide-react"
 import Link from "next/link"
 
-import { ACTIVE_COURSE, TARGET_LANG } from "@/content/courses"
+import type { Course } from "@/content/courses"
 import { Mascot } from "@/features/celebrations/mascot"
 import { MASCOT_NAME } from "@/features/celebrations/mascot-name"
 import { cn } from "@/lib/utils"
@@ -13,7 +13,13 @@ import { Nut } from "./nut"
  * Today's plan: three small quests, each paying nuts into Hamsti's stash the moment it's done.
  * The plan changes at the learner's midnight.
  */
-export function TodayPlan({ economy }: { economy: Economy }) {
+export function TodayPlan({
+  economy,
+  course,
+}: {
+  economy: Economy
+  course: Course
+}) {
   const done = economy.quests.filter((quest) => quest.done).length
   const all = done === economy.quests.length && done > 0
 
@@ -27,7 +33,7 @@ export function TodayPlan({ economy }: { economy: Economy }) {
           id="today-plan-title"
           className="font-display text-lg font-semibold"
         >
-          <span lang={TARGET_LANG}>{ACTIVE_COURSE.phrases.dailyPlan}</span>
+          <span lang={course.lang}>{course.phrases.dailyPlan}</span>
           <span className="sr-only">: today’s quests</span>
         </h2>
         <span className="font-mono text-sm font-semibold text-muted-foreground tabular-nums">

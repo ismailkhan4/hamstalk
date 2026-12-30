@@ -57,6 +57,27 @@ export type Database = {
         }
         Relationships: []
       }
+      learner_courses: {
+        Row: {
+          user_id: string
+          course_id: string
+          start_level: string
+          updated_at: string
+        }
+        Insert: {
+          user_id: string
+          course_id: string
+          start_level: string
+          updated_at?: string
+        }
+        Update: {
+          user_id?: string
+          course_id?: string
+          start_level?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       learner_preferences: {
         Row: {
           user_id: string
@@ -69,6 +90,8 @@ export type Database = {
           onboarding_step: string
           onboarded_at: string | null
           timezone: string | null
+          course_id: string
+          story_id: string
           streak_saver?: boolean
           email_reminders?: boolean
           created_at: string
@@ -83,6 +106,8 @@ export type Database = {
           reminder_enabled?: boolean
           reminder_time?: string | null
           onboarding_step?: string
+          course_id?: string
+          story_id?: string
           onboarded_at?: string | null
           timezone?: string | null
           created_at?: string
@@ -99,6 +124,8 @@ export type Database = {
           reminder_enabled?: boolean
           reminder_time?: string | null
           onboarding_step?: string
+          course_id?: string
+          story_id?: string
           onboarded_at?: string | null
           timezone?: string | null
           created_at?: string

@@ -62,7 +62,8 @@ export default function RootLayout({
       suppressHydrationWarning
       className={cn(display.variable, sans.variable, mono.variable)}
     >
-      <body>
+      {/* Browser extensions add attributes to <body> before React starts. */}
+      <body suppressHydrationWarning>
         <ThemeProvider>
           <OfflineBanner />
           {children}

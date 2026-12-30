@@ -8,57 +8,31 @@ import {
 } from "lucide-react"
 import Link from "next/link"
 
-import { Avatar, type Person } from "@/components/learning/avatar"
+import { Avatar } from "@/components/learning/avatar"
 import { TargetText } from "@/components/learning/target-text"
 import { AppShell } from "@/components/layout/app-shell"
 import { buttonVariants } from "@/components/ui/button-variants"
-import { getLevel, getUnit } from "@/content/courses/de/curriculum"
+import { getUnit } from "@/content/courses/catalogue"
+import { hasUnit, type Track } from "@/content/courses/tracks"
 import { TICKET_UNIT_ID } from "@/content/courses/de/team-tasks"
 import { getStandup, standups } from "@/content/courses/de/standup"
 import { dayAtCompany } from "@/features/learner/day-at-company"
 import type { NotebookCounts } from "@/features/review/data"
-import { isUnitCompleted, type LessonProgress } from "@/features/path/model"
+import {
+  a1Units,
+  isUnitCompleted,
+  type LessonProgress,
+} from "@/features/path/model"
 import { RoleplayList } from "@/features/roleplay/components/roleplay-list"
 import { cn } from "@/lib/utils"
 
 import { playableStandup, standupState, type StandupState } from "./model"
 
-const people: {
-  person: Person
-  initials: string
-  name: string
-  role: string
-}[] = [
-  {
-    person: "lf",
-    initials: "LF",
-    name: "Lena Fischer",
-    role: "Team lead · speaks clearly, explains twice",
-  },
-  {
-    person: "jk",
-    initials: "JK",
-    name: "Jonas Krüger",
-    role: "Backend · fast talker, loves a bug hunt",
-  },
-  {
-    person: "ao",
-    initials: "AÖ",
-    name: "Aylin Öztürk",
-    role: "Design · asks “why?”",
-  },
-  {
-    person: "aw",
-    initials: "AW",
-    name: "Anna Weber",
-    role: "Developer · mobile app",
-  },
-]
-
 type TeamViewProps = {
   name: string
   email: string
   counts?: NotebookCounts
+  track: Track
   startedAt: string | null
   progress: LessonProgress[]
   /** Whether AI roleplays are switched on. */
@@ -77,13 +51,18 @@ export function TeamView({
   name,
   email,
   counts,
+  track,
   startedAt,
   progress,
   ai = false,
   completedStandups,
 }: TeamViewProps) {
-  const units = getLevel("A1").units
-  const unitIds = standups.map((standup) => standup.unitId)
+  const { course, story } = track
+  const units = a1Units(track)
+  const unitIds = standups
+    .map((standup) => standup.unitId)
+    .filter((id) => hasUnit(track, id))
+  const hasTasks = hasUnit(track, TICKET_UNIT_ID)
   const playable = playableStandup(progress, unitIds)
   const featuredId = playable ?? unitIds[0]
   const featured = featuredId ? getStandup(featuredId) : null
@@ -101,20 +80,27 @@ export function TeamView({
         className="mx-auto max-w-(--content-max) px-4 py-8 sm:px-6 lg:px-10"
       >
         <p className="text-sm text-muted-foreground">
-          Kaffeesatz GmbH · Produktteam Berlin · a fictional team
+          {story.world.company} · {story.world.city} · a fictional team
         </p>
         <h1 className="mt-1 font-display text-h1 font-bold">Your team</h1>
         <p className="mt-2 max-w-[62ch] text-body-lg text-secondary-text">
-          Day {dayAtCompany(startedAt)} at the office. This is an educational
-          simulation: the team is made up, and nothing you do here is sent to a
-          real person, company or tool.
+          Day {dayAtCompany(startedAt)} at {story.world.company}. This is an
+          educational simulation: the team is made up, and nothing you do here
+          is sent to a real person, company or tool.
         </p>
 
         <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,340px)] xl:gap-14">
           <div className="min-w-0">
             <h2 className="font-display text-h2 font-bold">
-              Today at the office
+              Today with your team
             </h2>
+
+            {!hasTasks && (
+              <p className="mt-3 rounded-2xl border border-dashed border-input p-5 text-secondary-text">
+                Conversations and tasks with this team are still being written.
+                Your lessons are where you meet them for now.
+              </p>
+            )}
 
             {featured && featuredUnit && (
               <section
@@ -147,8 +133,8 @@ export function TeamView({
                       : "text-secondary-text"
                   )}
                 >
-                  {featured.prompts.length} short prompts, using only the German
-                  from Unit {featuredUnit.number}.
+                  {featured.prompts.length} short prompts, using only the{" "}
+                  {course.language} from Unit {featuredUnit.number}.
                 </p>
                 <TargetText as="p" className="mt-3 text-xl">
                   {featured.line.target}
@@ -195,110 +181,118 @@ export function TeamView({
               </section>
             )}
 
-            <ul className="mt-4 grid gap-4 sm:grid-cols-2">
-              {[
-                {
-                  icon: <Ticket aria-hidden="true" className="size-4" />,
-                  kind: "Task · 11:00",
-                  title: "Ticket HAMS-142: test the new sign-in",
-                  text: "Read the ticket and tell Lena what you’re doing today.",
-                  href: "/team/tickets/HAMS-142",
-                  action: "Open ticket",
-                },
-                {
-                  icon: <MessageSquare aria-hidden="true" className="size-4" />,
-                  kind: "Message · 14:02",
-                  title: "Jonas needs a quick review",
-                  text: "Read his message and reply the way a colleague would.",
-                  href: "/team/chat",
-                  action: "Read and reply",
-                },
-              ].map((task) => (
-                <li
-                  key={task.href}
-                  className={cn(
-                    "rounded-2xl p-5",
-                    tasksOpen
-                      ? "border border-border bg-card"
-                      : "border border-dashed border-input"
-                  )}
-                >
-                  <p className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-                    {task.icon}
-                    {task.kind}
-                    {!tasksOpen && " · locked"}
-                  </p>
-                  <p className="mt-2 font-semibold">{task.title}</p>
-                  <p className="mt-1 text-sm text-secondary-text">
-                    {tasksOpen
-                      ? task.text
-                      : `Opens when you finish Unit ${tasksUnit?.number}. It uses the German from that unit.`}
-                  </p>
-                  {tasksOpen && (
-                    <Link
-                      href={task.href}
+            {hasTasks && (
+              <>
+                <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+                  {[
+                    {
+                      icon: <Ticket aria-hidden="true" className="size-4" />,
+                      kind: "Task · 11:00",
+                      title: "Ticket HAMS-142: test the new sign-in",
+                      text: "Read the ticket and tell Lena what you’re doing today.",
+                      href: "/team/tickets/HAMS-142",
+                      action: "Open ticket",
+                    },
+                    {
+                      icon: (
+                        <MessageSquare aria-hidden="true" className="size-4" />
+                      ),
+                      kind: "Message · 14:02",
+                      title: "Jonas needs a quick review",
+                      text: "Read his message and reply the way a colleague would.",
+                      href: "/team/chat",
+                      action: "Read and reply",
+                    },
+                  ].map((task) => (
+                    <li
+                      key={task.href}
                       className={cn(
-                        buttonVariants({ variant: "outline" }),
-                        "mt-3"
+                        "rounded-2xl p-5",
+                        tasksOpen
+                          ? "border border-border bg-card"
+                          : "border border-dashed border-input"
                       )}
                     >
-                      {task.action}
-                    </Link>
-                  )}
-                </li>
-              ))}
-            </ul>
-            <p className="mt-3 text-sm text-muted-foreground">
-              These are practice tasks. The tickets and messages are made up,
-              and nothing you answer is sent to a person or saved.
-            </p>
-
-            <RoleplayList progress={progress} ai={ai} />
-
-            <section aria-labelledby="ladder" className="mt-10">
-              <h2 id="ladder" className="font-display text-h2 font-bold">
-                Your standup, unit by unit
-              </h2>
-              <p className="mt-1 text-secondary-text">
-                Each unit adds one step, written only with German that unit has
-                taught.
-              </p>
-              <ol className="mt-4 divide-y divide-border-subtle rounded-xl border border-border-subtle">
-                {units.map((unit) => {
-                  const state = standupState(
-                    unit.id,
-                    progress,
-                    completedStandups
-                  )
-                  return (
-                    <li
-                      key={unit.id}
-                      className="flex items-center justify-between gap-4 px-4 py-3"
-                    >
-                      <span className="min-w-0">
-                        <span className="block text-sm text-muted-foreground">
-                          Unit {unit.number}
-                        </span>
-                        <span className="block truncate font-semibold">
-                          {unit.title}
-                        </span>
-                      </span>
-                      <span
-                        className={cn(
-                          "shrink-0 text-sm font-semibold",
-                          state === "done" && "text-success-text",
-                          state === "ready" && "text-primary-text",
-                          (state === "locked" || state === "planned") &&
-                            "text-muted-foreground"
-                        )}
-                      >
-                        {stateLabel[state]}
-                      </span>
+                      <p className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
+                        {task.icon}
+                        {task.kind}
+                        {!tasksOpen && " · locked"}
+                      </p>
+                      <p className="mt-2 font-semibold">{task.title}</p>
+                      <p className="mt-1 text-sm text-secondary-text">
+                        {tasksOpen
+                          ? task.text
+                          : `Opens when you finish Unit ${tasksUnit?.number}. It uses the ${course.language} from that unit.`}
+                      </p>
+                      {tasksOpen && (
+                        <Link
+                          href={task.href}
+                          className={cn(
+                            buttonVariants({ variant: "outline" }),
+                            "mt-3"
+                          )}
+                        >
+                          {task.action}
+                        </Link>
+                      )}
                     </li>
-                  )
-                })}
-              </ol>
-            </section>
+                  ))}
+                </ul>
+                <p className="mt-3 text-sm text-muted-foreground">
+                  These are practice tasks. The tickets and messages are made
+                  up, and nothing you answer is sent to a person or saved.
+                </p>
+              </>
+            )}
+
+            <RoleplayList track={track} progress={progress} ai={ai} />
+
+            {unitIds.length > 0 && (
+              <section aria-labelledby="ladder" className="mt-10">
+                <h2 id="ladder" className="font-display text-h2 font-bold">
+                  Your standup, unit by unit
+                </h2>
+                <p className="mt-1 text-secondary-text">
+                  Each unit adds one step, written only with {course.language}{" "}
+                  that unit has taught.
+                </p>
+                <ol className="mt-4 divide-y divide-border-subtle rounded-xl border border-border-subtle">
+                  {units.map((unit) => {
+                    const state = standupState(
+                      unit.id,
+                      progress,
+                      completedStandups
+                    )
+                    return (
+                      <li
+                        key={unit.id}
+                        className="flex items-center justify-between gap-4 px-4 py-3"
+                      >
+                        <span className="min-w-0">
+                          <span className="block text-sm text-muted-foreground">
+                            Unit {unit.number}
+                          </span>
+                          <span className="block truncate font-semibold">
+                            {unit.title}
+                          </span>
+                        </span>
+                        <span
+                          className={cn(
+                            "shrink-0 text-sm font-semibold",
+                            state === "done" && "text-success-text",
+                            state === "ready" && "text-primary-text",
+                            (state === "locked" || state === "planned") &&
+                              "text-muted-foreground"
+                          )}
+                        >
+                          {stateLabel[state]}
+                        </span>
+                      </li>
+                    )
+                  })}
+                </ol>
+              </section>
+            )}
           </div>
 
           <aside aria-labelledby="who" className="lg:pt-1">
@@ -310,16 +304,20 @@ export function TeamView({
               Who’s who
             </h2>
             <ul className="mt-3 divide-y divide-border-subtle">
-              {people.map((person) => (
-                <li key={person.name} className="flex items-center gap-3 py-3">
+              {story.cast.slice(0, 4).map((person) => (
+                <li key={person.id} className="flex items-center gap-3 py-3">
                   <Avatar
-                    person={person.person}
+                    person={person.id}
                     initials={person.initials}
                     size="lg"
                   />
                   <div className="min-w-0">
-                    <p className="font-semibold">{person.name}</p>
-                    <p className="text-sm text-secondary-text">{person.role}</p>
+                    <p className="font-semibold">
+                      {person.fullName ?? person.name}
+                    </p>
+                    <p className="text-sm text-secondary-text">
+                      {person.note ?? person.role}
+                    </p>
                   </div>
                 </li>
               ))}

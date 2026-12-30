@@ -12,7 +12,10 @@ export const metadata: Metadata = { title: "Phrasebook" }
 export default async function PhrasebookPage() {
   const learner = await loadLearner("/phrasebook")
   if (learner === "database-not-ready") return <DatabaseNotReady />
-  const phrases = await loadPhrasebook(await createClient())
+  const phrases = await loadPhrasebook(
+    await createClient(),
+    learner.track.course.id
+  )
 
   return (
     <AppShell

@@ -15,8 +15,8 @@ export default async function ProgressPage() {
   if (learner === "database-not-ready") return <DatabaseNotReady />
   const supabase = await createClient()
   const [facts, activity, economy] = await Promise.all([
-    loadProgressFacts(supabase),
-    loadActivity(supabase),
+    loadProgressFacts(supabase, learner.track.course.id),
+    loadActivity(supabase, learner.track.course.id),
     loadEconomy(),
   ])
 
@@ -25,6 +25,7 @@ export default async function ProgressPage() {
       name={learner.name}
       email={learner.user.email}
       counts={learner.counts}
+      track={learner.track}
       startLevel={learner.preferences.startLevel}
       progress={learner.progress}
       facts={facts}

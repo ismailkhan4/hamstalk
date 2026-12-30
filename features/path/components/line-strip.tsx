@@ -1,7 +1,7 @@
 import { ArrowRight, Check, Users } from "lucide-react"
 import Link from "next/link"
 
-import { ACTIVE_COURSE, TARGET_LANG } from "@/content/courses"
+import type { Course } from "@/content/courses"
 import { Mascot } from "@/features/celebrations/mascot"
 import { cn } from "@/lib/utils"
 
@@ -12,7 +12,15 @@ import { LINE_COLOR } from "./transit-line"
  * Home's piece of the line map: the stretch of the unit the learner is in, left to right, with
  * their station marked. The full map is one tap away.
  */
-export function LineStrip({ line, section }: { line: Line; section: Section }) {
+export function LineStrip({
+  line,
+  section,
+  course,
+}: {
+  line: Line
+  section: Section
+  course: Course
+}) {
   const stops = [
     ...section.stations.map((station) => ({
       key: station.lesson.id,
@@ -137,9 +145,10 @@ export function LineStrip({ line, section }: { line: Line; section: Section }) {
               )}
             </span>
             <span
-              lang={stop.inTarget ? TARGET_LANG : undefined}
+              lang={stop.inTarget ? course.lang : undefined}
               className={cn(
-                "line-clamp-2 text-xs leading-tight font-bold",
+                // Always two lines high, so the marker under a short label clears its neighbours.
+                "line-clamp-2 min-h-[2lh] max-w-full px-0.5 text-[0.65rem] leading-tight font-bold sm:text-xs",
                 stop.here ? "text-foreground" : "text-muted-foreground"
               )}
             >
@@ -147,9 +156,7 @@ export function LineStrip({ line, section }: { line: Line; section: Section }) {
             </span>
             {stop.here && (
               <span className="rounded-md bg-reward px-1.5 py-0.5 text-[0.65rem] font-extrabold tracking-wide whitespace-nowrap text-reward-foreground uppercase">
-                <span lang={TARGET_LANG}>
-                  {ACTIVE_COURSE.phrases.youAreHere}
-                </span>
+                <span lang={course.lang}>{course.phrases.youAreHere}</span>
               </span>
             )}
             <span className="sr-only">

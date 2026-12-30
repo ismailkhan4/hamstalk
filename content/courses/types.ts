@@ -13,7 +13,14 @@ export type Character = {
   name: string
   initials: string
   role: string
+  /** Shown where there is room, e.g. "Lena Fischer"; left out, `name`. */
+  fullName?: string
+  /** A line about them for the Team page; left out, `role`. */
+  note?: string
 }
+
+/** How one onboarding answer reads. `%L` is the language and `%C` the country. */
+export type AnswerWording = { title: string; text: string; short: string }
 
 /**
  * The setting lessons take place in. One course can have several (an office, a hospital ward): the
@@ -22,8 +29,19 @@ export type Character = {
 export type Story = {
   id: string
   name: string
+  /** One line for learners choosing between stories. */
+  text: string
   world: { company: string; city: string }
+  /** What the place is and who is there, for Home and the Team page. */
+  about: string
+  /** The learner's own job in the story, e.g. "Frontend, from today". */
+  you: string
   cast: readonly Character[]
+  /** Onboarding answers that read differently here, by goal or situation id. */
+  wording?: {
+    goals?: Readonly<Record<string, AnswerWording & { focus: string }>>
+    contexts?: Readonly<Record<string, AnswerWording>>
+  }
 }
 
 /** An article that can stand before a word. Gender sets its colour; null when it doesn't show it. */
@@ -38,6 +56,8 @@ export type Course = {
   endonym: string
   /** BCP 47 tag for `lang` attributes on target-language text. */
   lang: string
+  /** Where learners use it, e.g. "Germany". */
+  country: string
   /** Locale for speech voices, sorting and case-folding. */
   locale: string
   /** Target-language phrases the shared screens use. */
@@ -56,6 +76,15 @@ export type Course = {
     unitDone: string
     /** `%N` is the learner's first name. */
     greeting: string
+    /** The first screen after sign-up, e.g. "Willkommen im Team!". */
+    welcome: string
+    /** Under the learner's name on their badge, for everyone, e.g. "Neu im Team". */
+    newToTeam: string
+    /** Greetings without a name: any time, until 11, until 18, and later. */
+    hello: string
+    morning: string
+    day: string
+    evening: string
     /** Praise for a lesson without mistakes, e.g. "Perfekt!". */
     perfect: string
     /** A filler word learners say when unsure, e.g. "äh". */

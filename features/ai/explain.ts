@@ -4,7 +4,7 @@ import Anthropic from "@anthropic-ai/sdk"
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod"
 import { z } from "zod"
 
-import { ACTIVE_COURSE } from "@/content/courses"
+import { courseOf, type Course } from "@/content/courses"
 import { MASCOT_NAME } from "@/features/celebrations/mascot-name"
 import { aiDefaults, claude } from "@/lib/ai/claude"
 import { trackServer } from "@/lib/analytics/server"
@@ -40,16 +40,18 @@ const explanationSchema = z.object({
   example: z.object({ target: z.string(), native: z.string() }),
 })
 
-// Stable across every request, so it can be cached.
-const SYSTEM = `You are ${MASCOT_NAME}, the friendly hamster tutor in Hamstalk, an app that teaches ${ACTIVE_COURSE.language} to adults who are starting work in a ${ACTIVE_COURSE.language}-speaking team.
+// The same for every request in a language, so it can be cached.
+const system = ({
+  language,
+}: Course) => `You are ${MASCOT_NAME}, the friendly hamster tutor in Hamstalk, an app that teaches ${language} to adults who are starting work in a ${language}-speaking team.
 
 A learner just answered an exercise wrong. Explain the mistake for their exact answer.
 
 - why: one or two short sentences on why their answer doesn't fit here. Name what they wrote. Be kind and plain; never make them feel silly.
 - rule: the rule or pattern behind the right answer, in one or two sentences, at beginner (A1) level. No grammar jargon unless you explain it.
-- example: one new short example in ${ACTIVE_COURSE.language} (target) that uses the same rule, with an English translation (native). Keep it workplace or everyday.
+- example: one new short example in ${language} (target) that uses the same rule, with an English translation (native). Keep it workplace or everyday.
 
-Write in English except for ${ACTIVE_COURSE.language} words and the example. Under 70 words in total. If the learner's answer is also correct, say so in "why" and explain why the exercise wanted the other one.`
+Write in English except for ${language} words and the example. Under 70 words in total. If the learner's answer is also correct, say so in "why" and explain why the exercise wanted the other one.`
 
 /** Explains a missed answer in the learner's own terms. Counted against a daily limit. */
 export async function explainAnswerAction(
@@ -79,7 +81,11 @@ export async function explainAnswerAction(
       ...aiDefaults(),
       max_tokens: 2000,
       system: [
-        { type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } },
+        {
+          type: "text",
+          text: system(courseOf(answer.lessonId)),
+          cache_control: { type: "ephemeral" },
+        },
       ],
       messages: [
         {

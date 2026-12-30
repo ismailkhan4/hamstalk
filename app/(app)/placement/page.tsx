@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { redirect } from "next/navigation"
 
 import {
   DatabaseNotReadyError,
@@ -7,6 +8,8 @@ import {
 } from "@/features/onboarding/data"
 import { DatabaseNotReady } from "@/features/onboarding/database-not-ready"
 import { PlacementCheck } from "@/features/placement/components/placement-check"
+import { learnerTrack } from "@/features/learner/track"
+import { hasPlacement } from "@/features/placement/questions"
 import { requireUser } from "@/lib/auth/session"
 import { createClient } from "@/lib/supabase/server"
 
@@ -29,6 +32,7 @@ export default async function PlacementPage() {
     throw error
   }
 
+  if (!hasPlacement(learnerTrack(preferences).course)) redirect("/path")
   const onboarded = Boolean(preferences.onboardedAt)
   return (
     <PlacementCheck

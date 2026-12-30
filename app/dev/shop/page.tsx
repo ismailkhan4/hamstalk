@@ -5,6 +5,7 @@ import { Lanyard } from "@/features/economy/components/lanyard"
 import { ShopView } from "@/features/economy/components/shop-view"
 import { TodayPlan } from "@/features/economy/components/today-plan"
 import { EconomyProvider } from "@/features/economy/economy-context"
+import { DEFAULT_COURSE } from "@/content/courses"
 import { devPreviewsEnabled } from "@/lib/dev-preview"
 
 import { sampleEconomy } from "../sample-economy"
@@ -28,7 +29,7 @@ export default async function DevShopPage({ searchParams }: Props) {
       <AppShell name="Sam Haddad" email="sam@example.com">
         <ShopView economy={economy} buy={fakeBuy} />
         <div className="mx-auto flex max-w-(--reading-max) flex-col gap-6 px-4 pb-12 sm:px-6">
-          <TodayPlan economy={economy} />
+          <TodayPlan course={DEFAULT_COURSE} economy={economy} />
           <Lanyard pins={economy.pins} />
         </div>
       </AppShell>

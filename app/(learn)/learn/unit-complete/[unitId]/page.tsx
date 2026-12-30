@@ -2,14 +2,16 @@ import type { Metadata } from "next"
 import { notFound, redirect } from "next/navigation"
 
 import { FocusHeaderLink } from "@/components/learning/focus-header-link"
-import { getUnit } from "@/content/courses/de/curriculum"
-import { isLessonAvailable } from "@/content/courses/de/availability"
-import { getLesson } from "@/content/courses/de/lessons/registry"
+import {
+  getLesson,
+  getUnit,
+  isLessonAvailable,
+} from "@/content/courses/catalogue"
 import { loadLearner } from "@/features/learner/load-learner"
 import { UnitComplete } from "@/features/lessons/components/unit-complete"
 import { pathHrefFor } from "@/features/lessons/up-next"
 import { DatabaseNotReady } from "@/features/onboarding/database-not-ready"
-import { getLevel } from "@/content/courses/de/curriculum"
+import { hasUnit, levelOf } from "@/content/courses/tracks"
 
 type Props = { params: Promise<{ unitId: string }> }
 
@@ -22,6 +24,7 @@ export default async function UnitCompletePage({ params }: Props) {
 
   const learner = await loadLearner(`/unit-complete/${unitId}`)
   if (learner === "database-not-ready") return <DatabaseNotReady />
+  if (!hasUnit(learner.track, unitId)) notFound()
 
   const done = new Map(learner.progress.map((entry) => [entry.lessonId, entry]))
   const finished = unit.lessons.every(
@@ -37,7 +40,7 @@ export default async function UnitCompletePage({ params }: Props) {
     (sum, lesson) => sum + (getLesson(lesson.id)?.practised.length ?? 0),
     0
   )
-  const next = getLevel(unit.level).units.find(
+  const next = levelOf(learner.track, unit.level)?.units.find(
     (candidate) => candidate.number === unit.number + 1
   )
 
@@ -50,6 +53,7 @@ export default async function UnitCompletePage({ params }: Props) {
       />
       <UnitComplete
         unit={unit}
+        course={learner.track.course}
         xp={xp}
         phrases={phrases}
         nextUnit={

@@ -2,8 +2,9 @@ import "server-only"
 
 import { z } from "zod"
 
-import { getLesson } from "@/content/courses/de/lessons/registry"
+import { getLesson } from "@/content/courses/catalogue"
 import { lessonLabel, retryQuestion } from "@/features/lessons/lookup"
+import { inCourse } from "@/features/learner/in-course"
 import { isMissingTable } from "@/features/onboarding/data"
 import type { createClient } from "@/lib/supabase/server"
 
@@ -41,12 +42,18 @@ const rowSchema = z.object({
 })
 
 /** Most missed first, then newest. */
-export async function loadMistakes(supabase: Supabase): Promise<Mistake[]> {
-  const { data, error } = await supabase
-    .from("mistakes")
-    .select(
-      "item_key, lesson_id, topic, prompt, learner_answer, correct_answer, reason, miss_count, learned_at"
-    )
+export async function loadMistakes(
+  supabase: Supabase,
+  courseId: string
+): Promise<Mistake[]> {
+  const { data, error } = await inCourse(
+    supabase
+      .from("mistakes")
+      .select(
+        "item_key, lesson_id, topic, prompt, learner_answer, correct_answer, reason, miss_count, learned_at"
+      ),
+    courseId
+  )
     .order("miss_count", { ascending: false })
     .order("updated_at", { ascending: false })
   if (isMissingTable(error)) return []

@@ -4,7 +4,7 @@ import Anthropic from "@anthropic-ai/sdk"
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod"
 import { z } from "zod"
 
-import { ACTIVE_COURSE } from "@/content/courses"
+import { courseOf } from "@/content/courses"
 import { getRoleplay, type Roleplay } from "@/content/courses/de/roleplays"
 import { rewardsSchema, type Rewards } from "@/features/rewards/payload"
 import { aiDefaults, claude } from "@/lib/ai/claude"
@@ -50,7 +50,7 @@ type Fail = { ok: false; message: string }
 const BUSY = "The conversation paused. Try sending that again in a moment."
 
 function system(roleplay: Roleplay) {
-  const language = ACTIVE_COURSE.language
+  const { language } = courseOf(roleplay.unlockUnit)
   return `You are playing a character in Hamstalk, an app where adults practise ${language} for a new job. The learner is a beginner (CEFR A1).
 
 Character: ${roleplay.persona}
@@ -194,9 +194,9 @@ export async function finishRoleplayAction(
     const response = await client.beta.messages.parse({
       ...aiDefaults(),
       max_tokens: 3000,
-      system: `You review a short ${ACTIVE_COURSE.language} conversation that a beginner (A1) had in Hamstalk. Be encouraging and specific, in English.
+      system: `You review a short ${courseOf(roleplay.unlockUnit).language} conversation that a beginner (A1) had in Hamstalk. Be encouraging and specific, in English.
 
-- stars: 1 to 3. 3 = every goal met with understandable ${ACTIVE_COURSE.language}; 2 = most goals or several mistakes; 1 = got going but needs another try.
+- stars: 1 to 3. 3 = every goal met with understandable ${courseOf(roleplay.unlockUnit).language}; 2 = most goals or several mistakes; 1 = got going but needs another try.
 - summary: one or two sentences on how it went, addressed to the learner as "you".
 - highlights: up to two things they did well, quoting their words.
 - fixes: up to three of their real mistakes, each with what they said, a better version, and why (under 15 words). Ignore accents, capitals and punctuation. Empty if there were none.

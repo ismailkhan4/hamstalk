@@ -1,6 +1,6 @@
 import { CircleCheck } from "lucide-react"
 
-import { TARGET_LANG } from "@/content/courses"
+import { useCourse, useStory } from "@/content/courses/context"
 import { cn } from "@/lib/utils"
 
 type BadgeRow = { label: string; value: string | null }
@@ -20,6 +20,8 @@ export { initialsFor }
  * during onboarding and becomes the profile card later.
  */
 export function TeamBadge({ name, rows, footer, className }: TeamBadgeProps) {
+  const course = useCourse()
+  const { world } = useStory()
   const trimmed = name.trim()
   const initials = trimmed ? initialsFor(trimmed) : "?"
 
@@ -33,7 +35,7 @@ export function TeamBadge({ name, rows, footer, className }: TeamBadgeProps) {
       )}
     >
       <p className="flex items-center justify-between text-[0.7812rem] leading-none font-semibold text-muted-foreground">
-        Kaffeesatz GmbH · Berlin
+        {world.company} · {world.city}
         <i aria-hidden="true" className="size-2.5 rounded-full bg-spark" />
       </p>
       <div className="mt-[18px] flex items-center gap-3.5">
@@ -58,7 +60,7 @@ export function TeamBadge({ name, rows, footer, className }: TeamBadgeProps) {
             {trimmed || "Your name"}
           </p>
           <p className="mt-[3px] font-voice text-[0.9375rem] leading-[1.3] text-primary-text italic">
-            <span lang={TARGET_LANG}>Neu im Team</span>{" "}
+            <span lang={course.lang}>{course.phrases.newToTeam}</span>{" "}
             <span className="font-sans text-[0.7812rem] text-muted-foreground not-italic">
               · new to the team
             </span>

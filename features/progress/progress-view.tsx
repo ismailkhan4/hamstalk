@@ -2,15 +2,16 @@ import Link from "next/link"
 import { Suspense } from "react"
 
 import { AppShell } from "@/components/layout/app-shell"
-import { getLevel, levels } from "@/content/courses/de/curriculum"
+import type { Track } from "@/content/courses/tracks"
 import {
   ActivityList,
   type ActivityEntry,
 } from "@/features/activity/activity-list"
 import { Lanyard } from "@/features/economy/components/lanyard"
 import type { Economy } from "@/features/economy/model"
-import { levelOptions, type StartLevel } from "@/features/onboarding/options"
+import { learningWords, type StartLevel } from "@/features/onboarding/options"
 import {
+  a1Units,
   completedUnitCount,
   currentUnitNumber,
   isUnitCompleted,
@@ -28,6 +29,7 @@ type Props = {
   name: string
   email: string
   counts: NotebookCounts
+  track: Track
   startLevel: StartLevel | null
   progress: LessonProgress[]
   facts: ProgressFacts
@@ -64,15 +66,16 @@ export function ProgressView({
   name,
   email,
   counts,
+  track,
   startLevel,
   progress,
   facts,
   activity,
   pins,
 }: Props) {
-  const a1 = getLevel("A1")
-  const doneUnits = completedUnitCount("A1", progress)
-  const currentUnit = currentUnitNumber(startLevel, progress)
+  const units = a1Units(track)
+  const doneUnits = completedUnitCount(track, "A1", progress)
+  const currentUnit = currentUnitNumber(track, startLevel, progress)
   const lessonsDone = progress.filter(
     (entry) => entry.status === "completed"
   ).length
@@ -102,13 +105,13 @@ export function ProgressView({
             className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6"
           >
             <p className="text-sm text-muted-foreground">
-              Course progress · A1 {a1.name}
+              Course progress · {track.course.language} A1
             </p>
             <h2 id="course" className="mt-1 font-display text-h2 font-bold">
-              {doneUnits} of {a1.units.length} units completed
+              {doneUnits} of {units.length} units completed
             </h2>
             <ol aria-label="A1 units" className="mt-5 grid grid-cols-8 gap-1.5">
-              {a1.units.map((unit) => {
+              {units.map((unit) => {
                 const done = isUnitCompleted(unit, progress)
                 const current = !done && unit.number === currentUnit
                 return (
@@ -139,7 +142,7 @@ export function ProgressView({
               })}
             </ol>
             <ul className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {levels.map((level) => (
+              {track.levels.map((level) => (
                 <li
                   key={level.code}
                   className={cn(
@@ -152,7 +155,7 @@ export function ProgressView({
                   <span className="block font-bold">{level.code}</span>
                   <span className="block text-sm">
                     {level.code === "A1"
-                      ? doneUnits === a1.units.length
+                      ? doneUnits === units.length
                         ? "Finished"
                         : "In progress"
                       : "Planned"}
@@ -178,7 +181,12 @@ export function ProgressView({
             {startLevel && (
               <p className="mt-3 text-secondary-text">
                 Your self-selected start:{" "}
-                <b>{levelOptions[startLevel].title}</b>
+                <b>
+                  {
+                    learningWords(track.course, track.story).levels[startLevel]
+                      .title
+                  }
+                </b>
               </p>
             )}
           </section>
@@ -189,7 +197,7 @@ export function ProgressView({
           <Stat
             label="Units completed"
             value={doneUnits}
-            of={`of ${a1.units.length}`}
+            of={`of ${units.length}`}
           />
           <Stat label="Words in review" value={wordTotal} />
           <Stat label="Total XP" value={facts.xp} />

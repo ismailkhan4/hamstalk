@@ -3,7 +3,7 @@
 import * as Sentry from "@sentry/nextjs"
 import { z } from "zod"
 
-import { getUnit } from "@/content/courses/de/curriculum"
+import { getUnit } from "@/content/courses/catalogue"
 import { getStandup } from "@/content/courses/de/standup"
 import { isMissingTable } from "@/features/onboarding/data"
 import { loadLessonProgress } from "@/features/path/data"

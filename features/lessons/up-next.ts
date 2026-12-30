@@ -1,5 +1,5 @@
-import { isLessonAvailable } from "@/content/courses/de/availability"
-import { findLesson } from "@/content/courses/de/curriculum"
+import { findLesson, isLessonAvailable } from "@/content/courses/catalogue"
+import type { Track } from "@/content/courses/tracks"
 import type { StartLevel } from "@/features/onboarding/options"
 import {
   completedLessonCount,
@@ -21,12 +21,13 @@ function withCompleted(
 
 /** What follows this lesson, by the path rules. Planned lessons are shown, but never offered as a button. */
 export function upNextAfter(
+  track: Track,
   level: StartLevel | null,
   progress: LessonProgress[],
   lessonId: string
 ): UpNext | null {
   const after = withCompleted(progress, lessonId)
-  const next = nextLesson(level, after)
+  const next = nextLesson(track, level, after)
   const current = findLesson(lessonId)
   if (!current) return null
 

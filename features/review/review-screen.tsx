@@ -4,7 +4,7 @@ import { Repeat } from "lucide-react"
 import Link from "next/link"
 import { useState } from "react"
 
-import { TARGET_LANG } from "@/content/courses"
+import { useCourse } from "@/content/courses/context"
 import { EmptyState } from "@/components/feedback/empty-state"
 import { Alert } from "@/components/feedback/alert"
 import { AppShell } from "@/components/layout/app-shell"
@@ -48,6 +48,7 @@ export function ReviewScreen({
   sessionSize,
   onRate,
 }: ReviewScreenProps) {
+  const course = useCourse()
   const router = useRouter()
   const [phase, setPhase] = useState<"overview" | "card" | "done">("overview")
   const [index, setIndex] = useState(0)
@@ -207,7 +208,7 @@ export function ReviewScreen({
         >
           <div className="text-center">
             <h1
-              lang={TARGET_LANG}
+              lang={course.lang}
               className="font-voice text-[clamp(40px,6vw,60px)] leading-tight"
             >
               Gut gemacht.

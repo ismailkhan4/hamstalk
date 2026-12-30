@@ -1,10 +1,12 @@
 "use server"
 
+import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { z } from "zod"
 
 import { toAuthError, unexpectedError } from "@/features/auth/errors"
 import { profileSchema, resetPasswordSchema } from "@/features/auth/schemas"
+import { canChoose } from "@/features/learner/track"
 import { isMissingTable } from "@/features/onboarding/data"
 import { preferencesSchema } from "@/features/onboarding/options"
 import { requireUser } from "@/lib/auth/session"
@@ -41,6 +43,12 @@ export async function savePreferencesAction(
   if (patch.reminderEnabled !== undefined)
     row.reminder_enabled = patch.reminderEnabled
   if (patch.reminderTime !== undefined) row.reminder_time = patch.reminderTime
+  if (patch.courseId !== undefined && patch.storyId !== undefined) {
+    if (!canChoose({ courseId: patch.courseId, storyId: patch.storyId }))
+      return SAVE_FAILED
+    row.course_id = patch.courseId
+    row.story_id = patch.storyId
+  }
 
   const supabase = await createClient()
   const { error, count } = await supabase
@@ -49,6 +57,8 @@ export async function savePreferencesAction(
     .eq("user_id", user.id)
   if (error || count === 0) return SAVE_FAILED
   trackServer(user.id, "preferences_saved", {})
+  // The layouts hold the course, and they only render again when told to.
+  if (patch.courseId !== undefined) revalidatePath("/", "layout")
   return { ok: true }
 }
 

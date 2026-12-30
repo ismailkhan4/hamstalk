@@ -1,7 +1,7 @@
-import { isLessonAvailable } from "@/content/courses/de/availability"
+import { getLesson, isLessonAvailable } from "@/content/courses/catalogue"
+import { hasUnit, type Track } from "@/content/courses/tracks"
 import type { StartLevel } from "@/features/onboarding/options"
 import { nextLesson, type LessonProgress } from "@/features/path/model"
-import { getLesson } from "@/content/courses/de/lessons/registry"
 import { standups } from "@/content/courses/de/standup"
 import type { StreakState } from "@/features/streaks/model"
 import { standupState } from "@/features/team/model"
@@ -16,6 +16,7 @@ export type Notification = {
 }
 
 type Input = {
+  track: Track
   dueWords: number
   startLevel: StartLevel | null
   progress: LessonProgress[]
@@ -29,6 +30,7 @@ type Input = {
  * here is stored, scheduled or sent; there are no unread flags because there is no inbox behind it.
  */
 export function buildNotifications({
+  track,
   dueWords,
   startLevel,
   progress,
@@ -61,7 +63,7 @@ export function buildNotifications({
       action: "Review now",
     })
 
-  const next = nextLesson(startLevel, progress)
+  const next = nextLesson(track, startLevel, progress)
   if (next && isLessonAvailable(next.lesson.id)) {
     const title = getLesson(next.lesson.id)?.title ?? next.lesson.title
     items.push(
@@ -87,6 +89,7 @@ export function buildNotifications({
 
   const ready = standups.find(
     (standup) =>
+      hasUnit(track, standup.unitId) &&
       standupState(standup.unitId, progress, completedStandups) === "ready"
   )
   if (ready)
@@ -94,7 +97,7 @@ export function buildNotifications({
       id: `standup:${ready.unitId}`,
       kind: "standup",
       title: "Your daily standup is ready",
-      text: "Greet the team with the German you’ve learned.",
+      text: `Greet the team with the ${track.course.language} you’ve learned.`,
       href: "/team/standup",
       action: "Join standup",
     })

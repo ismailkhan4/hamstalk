@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation"
 
-import { getUnit } from "@/content/courses/de/curriculum"
+import { courseOf } from "@/content/courses"
+import { getUnit } from "@/content/courses/catalogue"
 import { UnitGuide } from "@/features/path/components/unit-guide"
 import { devPreviewsEnabled } from "@/lib/dev-preview"
 import { sampleLearner } from "@/lib/sample-learner"
@@ -18,6 +19,7 @@ export default async function DevGuidePage({ params }: Props) {
       name={learner.name}
       email={learner.email}
       unit={unit}
+      course={courseOf(unit.id)}
       learner={{ firstName: learner.firstName, initials: "SH" }}
     />
   )

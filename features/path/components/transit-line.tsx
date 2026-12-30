@@ -10,8 +10,10 @@ import {
 import Link from "next/link"
 
 import { buttonVariants } from "@/components/ui/button-variants"
-import { ACTIVE_COURSE, TARGET_LANG } from "@/content/courses"
-import { getLevel, type CefrLevel } from "@/content/courses/de/curriculum"
+import type { Course } from "@/content/courses"
+import type { Track as CourseTrack } from "@/content/courses/tracks"
+import { levelOf } from "@/content/courses/tracks"
+import type { CefrLevel } from "@/content/courses/map"
 import { Mascot } from "@/features/celebrations/mascot"
 import { cn } from "@/lib/utils"
 
@@ -33,17 +35,20 @@ type Track = "passed" | "ahead" | "here" | "construction"
  * Behind you the line is solid; ahead it is faded; unbuilt stretches are a Baustelle.
  */
 export function TransitLine({
+  track,
   line,
   resumeAt,
   guideHref,
 }: {
+  track: CourseTrack
   line: Line
   /** The exercise the current lesson resumes at, for its button label. */
   resumeAt: number | null
   guideHref: (unitId: string) => string
 }) {
   const color = LINE_COLOR[line.level]
-  const level = getLevel(line.level)
+  const { course } = track
+  const checkpoint = levelOf(track, line.level)?.checkpoint
   const allPassed = line.sections.every((section) => section.passed)
 
   return (
@@ -55,6 +60,7 @@ export function TransitLine({
       {line.sections.map((section) => (
         <SectionRows
           key={section.unit.id}
+          course={course}
           section={section}
           resumeAt={resumeAt}
           guideHref={guideHref(section.unit.id)}
@@ -71,13 +77,13 @@ export function TransitLine({
         </span>
         <div className="pb-2">
           <p className="text-xs font-extrabold tracking-wider text-muted-foreground uppercase">
-            <span lang={TARGET_LANG}>{ACTIVE_COURSE.phrases.terminus}</span>
+            <span lang={course.lang}>{course.phrases.terminus}</span>
           </p>
           <h3 className="font-display text-xl font-semibold">
-            {level.checkpoint.title}
+            {checkpoint?.title}
           </h3>
           <p className="mt-0.5 text-sm font-semibold text-muted-foreground">
-            {level.checkpoint.summary}
+            {checkpoint?.summary}
           </p>
         </div>
       </li>
@@ -86,11 +92,13 @@ export function TransitLine({
 }
 
 function SectionRows({
+  course,
   section,
   resumeAt,
   guideHref,
   lineNumber,
 }: {
+  course: Course
   section: Section
   resumeAt: number | null
   guideHref: string
@@ -131,9 +139,7 @@ function SectionRows({
           {section.underConstruction ? (
             <span className="inline-flex items-center gap-1.5 rounded-md bg-reward px-2 py-0.5 text-xs font-extrabold text-reward-foreground">
               <Construction aria-hidden="true" className="size-3.5" />
-              <span lang={TARGET_LANG}>
-                {ACTIVE_COURSE.phrases.underConstruction}
-              </span>
+              <span lang={course.lang}>{course.phrases.underConstruction}</span>
               <span className="sr-only">: not built yet</span>
             </span>
           ) : (
@@ -177,6 +183,7 @@ function SectionRows({
       {!section.underConstruction &&
         section.stations.map((station) => (
           <StationRow
+            course={course}
             key={station.lesson.id}
             style={gold}
             station={station}
@@ -237,11 +244,13 @@ const STATUS_TEXT: Record<Station["status"], string> = {
 }
 
 function StationRow({
+  course,
   station,
   track,
   resumeAt,
   style,
 }: {
+  course: Course
   station: Station
   track: Track
   resumeAt: number | null
@@ -250,7 +259,7 @@ function StationRow({
   const { lesson, status, interchange, here } = station
   const playable = status !== "locked" && status !== "planned"
   const title = (
-    <span lang={lesson.titleInTarget ? TARGET_LANG : undefined}>
+    <span lang={lesson.titleInTarget ? course.lang : undefined}>
       {lesson.title}
     </span>
   )
@@ -268,7 +277,7 @@ function StationRow({
         <div className="min-w-0 rounded-2xl border-2 border-(--line) bg-card p-4 shadow-[0_4px_0_var(--line)]">
           <p className="flex flex-wrap items-center gap-2">
             <span className="rounded-md bg-reward px-2 py-0.5 text-xs font-extrabold tracking-wide text-reward-foreground uppercase">
-              <span lang={TARGET_LANG}>{ACTIVE_COURSE.phrases.youAreHere}</span>
+              <span lang={course.lang}>{course.phrases.youAreHere}</span>
             </span>
             <span className="text-sm font-bold text-muted-foreground">
               {interchange ? "Unit review" : "Next station"} · about{" "}

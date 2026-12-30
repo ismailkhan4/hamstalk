@@ -13,8 +13,8 @@ import { ArticleWord } from "@/components/learning/article-word"
 import { TargetText } from "@/components/learning/target-text"
 import { LocalTime } from "@/components/learning/local-time"
 import { buttonVariants } from "@/components/ui/button-variants"
-import { findLesson } from "@/content/courses/de/curriculum"
-import { getLesson } from "@/content/courses/de/lessons/registry"
+import { findLesson, getLesson } from "@/content/courses/catalogue"
+import type { Track } from "@/content/courses/tracks"
 import type { NotebookCounts, ReviewOverview } from "@/features/review/data"
 import { StrengthBars } from "@/features/review/strength-bars"
 import { PracticeModes } from "@/features/session-generator/components/practice-modes"
@@ -26,6 +26,7 @@ type PracticeViewProps = {
   email: string
   counts: NotebookCounts
   overview: ReviewOverview
+  track: Track
   progress: LessonProgress[]
   /** Units whose Express run is passed. */
   expressPassed?: string[]
@@ -92,6 +93,7 @@ export function PracticeView({
   email,
   counts,
   overview,
+  track,
   progress,
   expressPassed = [],
 }: PracticeViewProps) {
@@ -111,6 +113,7 @@ export function PracticeView({
         </p>
 
         <PracticeModes
+          track={track}
           progress={progress}
           mistakes={counts.mistakes}
           expressPassed={expressPassed}
@@ -239,7 +242,7 @@ export function PracticeView({
               {
                 icon: <Headphones aria-hidden="true" />,
                 title: "Listening studio",
-                text: "Planned. It will use recorded voicemails and clips, which don’t exist yet. Listening exercises inside lessons work today with your browser’s German voice.",
+                text: `Planned. It will use recorded voicemails and clips, which don’t exist yet. Listening exercises inside lessons work today with your browser’s ${track.course.language} voice.`,
               },
               {
                 icon: <Mic aria-hidden="true" />,

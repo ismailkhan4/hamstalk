@@ -14,6 +14,8 @@ type SearchViewProps = {
   name: string
   email: string
   counts: NotebookCounts
+  /** The language being learned, in English. */
+  language: string
   query: string
   results: SearchResults
 }
@@ -70,6 +72,7 @@ export function SearchView({
   name,
   email,
   counts,
+  language,
   query,
   results,
 }: SearchViewProps) {
@@ -119,8 +122,8 @@ export function SearchView({
 
         {!query ? (
           <p className="mt-8 max-w-[56ch] text-secondary-text">
-            German words work with or without umlauts: “schoen” finds “schön”.
-            You can search in German or English.
+            Words work with or without their accents. You can search in{" "}
+            {language} or English.
           </p>
         ) : total === 0 ? (
           <EmptyState

@@ -4,7 +4,7 @@ import { ArrowLeft, Info, Languages } from "lucide-react"
 import Link from "next/link"
 import { useState } from "react"
 
-import { ACTIVE_COURSE, TARGET_LANG } from "@/content/courses"
+import { useCourse } from "@/content/courses/context"
 import { AppShell } from "@/components/layout/app-shell"
 import { ArticleWord } from "@/components/learning/article-word"
 import { TargetText } from "@/components/learning/target-text"
@@ -27,6 +27,7 @@ type Props = {
 const personalise = (text: string, name: string) => text.replaceAll("%N", name)
 
 export function TicketScreen({ shell, firstName }: Props) {
+  const course = useCourse()
   const [english, setEnglish] = useState(true)
   const [placed, setPlaced] = useState<number[]>([])
   const [attempt, setAttempt] = useState<Attempt>(startAttempt)
@@ -72,7 +73,7 @@ export function TicketScreen({ shell, firstName }: Props) {
                     aria-hidden="true"
                     className="size-2 rounded-full bg-current"
                   />
-                  <span lang={TARGET_LANG}>{ticket.status.target}</span> ·{" "}
+                  <span lang={course.lang}>{ticket.status.target}</span> ·{" "}
                   {ticket.status.native}
                 </span>
                 <span className="grow" />
@@ -88,7 +89,7 @@ export function TicketScreen({ shell, firstName }: Props) {
               </div>
               <h1
                 id="ticket-title"
-                lang={TARGET_LANG}
+                lang={course.lang}
                 className="mt-4 font-voice text-[clamp(1.75rem,4vw,2.25rem)] leading-tight"
               >
                 {ticket.title.target}
@@ -101,7 +102,7 @@ export function TicketScreen({ shell, firstName }: Props) {
                 {ticket.fields.map((field) => (
                   <li key={field.target}>
                     <span
-                      lang={TARGET_LANG}
+                      lang={course.lang}
                       className="block text-xs text-muted-foreground"
                     >
                       {field.target}
@@ -170,7 +171,7 @@ export function TicketScreen({ shell, firstName }: Props) {
                     aria-label={`${task.tiles[i]}, word ${position + 1}${answering ? ". Press to remove." : ""}`}
                     className="min-h-12 rounded-lg border-[1.5px] border-primary bg-primary-subtle px-4 font-voice text-[1.3125rem]"
                   >
-                    <span lang={TARGET_LANG}>{task.tiles[i]}</span>
+                    <span lang={course.lang}>{task.tiles[i]}</span>
                   </button>
                 ))}
               </div>
@@ -186,7 +187,7 @@ export function TicketScreen({ shell, firstName }: Props) {
                       onClick={() => setPlaced([...placed, i])}
                       className="min-h-12 rounded-lg border-[1.5px] border-border bg-card px-4 font-voice text-[1.3125rem] hover:border-input disabled:opacity-60"
                     >
-                      <span lang={TARGET_LANG}>{task.tiles[i]}</span>
+                      <span lang={course.lang}>{task.tiles[i]}</span>
                     </button>
                   </li>
                 ))}
@@ -195,9 +196,7 @@ export function TicketScreen({ shell, firstName }: Props) {
               <div className="mt-5" aria-live="polite">
                 {attempt.phase === "right" && (
                   <p className="rounded-lg border border-success-border bg-success-subtle p-3 text-success-text">
-                    <b lang={ACTIVE_COURSE.lang}>
-                      {ACTIVE_COURSE.phrases.right[0]}
-                    </b>{" "}
+                    <b lang={course.lang}>{course.phrases.right[0]}</b>{" "}
                     {task.right} Nothing is sent to Lena; this is practice.
                   </p>
                 )}
@@ -275,7 +274,7 @@ export function TicketScreen({ shell, firstName }: Props) {
                     </span>
                   </div>
                   {gloss.forms && (
-                    <p lang={TARGET_LANG} className="text-xs text-warning-text">
+                    <p lang={course.lang} className="text-xs text-warning-text">
                       {gloss.forms}
                     </p>
                   )}

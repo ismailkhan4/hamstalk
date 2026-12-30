@@ -10,8 +10,8 @@ The dashboard will manage courses in these tables (`supabase/migrations/course_c
 | `lesson_versions`               | Every version of every lesson, complete                         |
 | `live_lessons` (view)           | The version learners get                                        |
 
-**Status: built and tested on a throwaway database, not applied to the live one.** The app still
-reads lessons as before until `LESSON_SOURCE=content` is set.
+**Status: the tables and the German course are in the new Supabase project.** The app still reads
+lessons as before until `LESSON_SOURCE=content` is set.
 
 ## Rules the database enforces
 
@@ -58,15 +58,30 @@ Importing refuses a lesson that uses a character or article its course doesn't h
 also needs its number words in `features/lessons/engine/speech.ts` if learners speak numbers aloud;
 without them, digits only match digits. `more_languages.sql` lets review cards keep any article.
 
-Two sample lessons prove it, in the development preview only (`content/courses/samples.ts`):
+Two sample lessons prove it (`content/courses/samples.ts`):
 `/dev/lesson?id=fr-a1-u1-l1` (French) and `/dev/lesson?id=a1-h1-l1` (hospital). **A fluent speaker,
 and for the ward a nurse or nursing teacher, must check them before learners see them.**
 
-## Still German and office only
+## What a learner follows
 
-Learners can't choose a course or story yet. Until they can, the course map, home, onboarding,
-placement, team, leagues, shop, roleplays, standups, reminders and the unit-complete screen use
-`ACTIVE_COURSE` and `TARGET_LANG`, which are German.
+A learner has one language and one story at a time (`learner_preferences.course_id`, `story_id`;
+`supabase/migrations/learner_course.sql`). Together with that story's units they make a **track**
+(`content/courses/tracks.ts`). Home, the map, onboarding, team, review, phrasebook, mistakes, search
+and progress all show the learner's track. Streak, nuts and league are shared by every language.
+
+- Learners choose in onboarding and in Settings, when there is more than one choice.
+- Switching language remembers the starting level of the old one (`learner_courses`, written by a
+  database trigger; learners can only read their own rows).
+- `OPEN_STORIES` in `tracks.ts` lists what everyone may choose: German in the office. Everything
+  else is a sample, offered by the dev server and by a test copy with `HAMSTALK_SAMPLE_COURSES=1`.
+  Add a story to `OPEN_STORIES` only after the check described above.
+- Without the migration the app keeps working, in German at the office.
+
+Previews: `/dev/onboarding?step=course`, `/dev/settings?choices=1`, and `/dev/home`, `/dev/path` and
+`/dev/team` with `?course=fr` or `?course=de&story=hospital`.
+
+Still German at the office: the sign-up pages, the names in the league, the placement check,
+standups, roleplays and team tasks. Other tracks hide the last four or say they aren't written yet.
 
 ## Still reading from code
 

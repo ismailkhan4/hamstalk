@@ -1,23 +1,17 @@
 import { german } from "./de/course"
 import { french } from "./fr/course"
-import type { Character, Course } from "./types"
+import type { Character, Course, Story } from "./types"
 
-export type { Course }
+export type { Course, Story }
 
-/** Every course, by id. French is a sample: it has one lesson and no learner can choose it yet. */
+/** Every course, by id. ./tracks.ts says which ones learners can choose. */
 export const COURSES: Readonly<Record<string, Course>> = {
   de: german,
   fr: french,
 }
 
-/**
- * The course the app teaches. There is one for now; when there are more, this becomes the
- * learner's choice, stored with their preferences.
- */
-export const ACTIVE_COURSE: Course = german
-
-/** The `lang` attribute for target-language text in the active course. */
-export const TARGET_LANG = ACTIVE_COURSE.lang
+/** What learners get until they choose, and what signed-out pages use. */
+export const DEFAULT_COURSE: Course = german
 
 /**
  * The course a lesson or unit belongs to. Course ids are two letters and lesson ids start with a
@@ -34,7 +28,7 @@ export function castOf(course: Course): readonly Character[] {
 }
 
 /** The setting a course starts with. */
-export function mainStory(course: Course) {
+export function mainStory(course: Course): Story {
   return course.stories[0]
 }
 

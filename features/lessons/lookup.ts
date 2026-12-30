@@ -1,5 +1,5 @@
 import { courseOf, quoted } from "@/content/courses"
-import { getLesson } from "@/content/courses/de/lessons/registry"
+import { findLesson, getLesson } from "@/content/courses/catalogue"
 
 import { gradeChoice } from "./engine/grading"
 import {
@@ -77,7 +77,7 @@ export function gradeRetry(itemKey: string, selection: number) {
 
 export function lessonLabel(lesson: Lesson | null, lessonId: string) {
   if (!lesson) return lessonId
-  const unit = /(?:^|-)a1-u(\d+)/.exec(lessonId)?.[1]
+  const unit = findLesson(lessonId)?.unit.number
   const place =
     lesson.kind === "review"
       ? "Review"

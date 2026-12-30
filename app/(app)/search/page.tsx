@@ -17,15 +17,18 @@ export default async function SearchPage({ searchParams }: Props) {
     query ? `/search?q=${encodeURIComponent(query)}` : "/search"
   )
   if (learner === "database-not-ready") return <DatabaseNotReady />
-  const phrases = query ? await loadPhrasebook(await createClient()) : []
+  const phrases = query
+    ? await loadPhrasebook(await createClient(), learner.track.course.id)
+    : []
 
   return (
     <SearchView
       name={learner.name}
       email={learner.user.email}
       counts={learner.counts}
+      language={learner.track.course.language}
       query={query}
-      results={searchAll(query, phrases)}
+      results={searchAll(learner.track, query, phrases)}
     />
   )
 }

@@ -1,5 +1,13 @@
 import { z } from "zod"
 
+import {
+  DEFAULT_COURSE,
+  mainStory,
+  type Course,
+  type Story,
+} from "@/content/courses"
+import type { AnswerWording } from "@/content/courses/types"
+
 export const GOALS = [
   "work",
   "interviews",
@@ -33,34 +41,32 @@ export type StartLevel = (typeof LEVELS)[number]
 export type Context = (typeof CONTEXTS)[number]
 export type DailyMinutes = (typeof DAILY_MINUTES)[number]
 
-export const goalOptions: Record<
-  Goal,
-  { title: string; text: string; short: string }
-> = {
+// `%L` is the language learned and `%C` its country; learningWords() below fills them in.
+const goalOptions: Record<Goal, AnswerWording> = {
   work: {
-    title: "Working in Germany",
-    text: "Settle into a job where the team speaks German.",
-    short: "Working in Germany",
+    title: "Working in %C",
+    text: "Settle into a job where the team speaks %L.",
+    short: "Working in %C",
   },
   interviews: {
     title: "Software engineering interviews",
-    text: "Introduce yourself and talk about your experience in German.",
+    text: "Introduce yourself and talk about your experience in %L.",
     short: "Tech interviews",
   },
   colleagues: {
-    title: "Talking with German colleagues",
+    title: "Talking with %L colleagues",
     text: "Standups, chat and everyday team conversations.",
     short: "Talking with colleagues",
   },
   everyday: {
-    title: "Everyday life in Germany",
+    title: "Everyday life in %C",
     text: "Shops, appointments, neighbours and small talk.",
     short: "Everyday life",
   },
   general: {
-    title: "Better German in general",
+    title: "Better %L in general",
     text: "Solid foundations: sounds, grammar and useful phrases.",
-    short: "General German",
+    short: "General %L",
   },
   other: {
     title: "Something personal",
@@ -69,23 +75,23 @@ export const goalOptions: Record<
   },
 }
 
-export const goalFocus: Record<Goal, string> = {
-  work: "German for your first weeks at work",
+const goalFocus: Record<Goal, string> = {
+  work: "%L for your first weeks at work",
   interviews: "Introducing yourself and your experience",
   colleagues: "Everyday team conversations",
-  everyday: "Daily life first, work German on top",
+  everyday: "Daily life first, work %L on top",
   general: "Solid foundations for every situation",
   other: "A balanced mix to start",
 }
 
-export const levelOptions: Record<
+const levelOptions: Record<
   StartLevel,
   { code: string; title: string; text: string; short: string }
 > = {
   beginner: {
     code: "Start",
     title: "Complete beginner",
-    text: "I’m new to German. Perfect: everyone starts here.",
+    text: "I’m new to %L. Perfect: everyone starts here.",
     short: "Complete beginner",
   },
   a1: {
@@ -108,16 +114,13 @@ export const levelOptions: Record<
   },
   b2: {
     code: "B2+",
-    title: "I want to improve my professional German",
+    title: "I want to improve my professional %L",
     text: "Meetings, technical discussions and getting the nuance right.",
     short: "B2 or higher",
   },
 }
 
-export const contextOptions: Record<
-  Context,
-  { title: string; text: string; short: string }
-> = {
+const contextOptions: Record<Context, AnswerWording> = {
   standups: {
     title: "Daily standups",
     text: "What you did, what’s next, what’s blocking you.",
@@ -140,7 +143,7 @@ export const contextOptions: Record<
   },
   messaging: {
     title: "Messages and emails",
-    text: "Clear, polite written German.",
+    text: "Clear, polite written %L.",
     short: "Messages",
   },
   everyday: {
@@ -170,9 +173,43 @@ export const dailyOptions: Record<
   30: { text: "Deeper practice with speaking and listening." },
 }
 
-export function contextsSummary(contexts: readonly Context[]) {
+export type LearningWords = {
+  goals: Record<Goal, AnswerWording & { focus: string }>
+  levels: typeof levelOptions
+  contexts: Record<Context, AnswerWording>
+}
+
+/** Every onboarding answer as it reads for this course and story. */
+export function learningWords(
+  course: Pick<Course, "language" | "country">,
+  story: Pick<Story, "wording">
+): LearningWords {
+  const words = {
+    goals: Object.fromEntries(
+      GOALS.map((goal) => [
+        goal,
+        story.wording?.goals?.[goal] ?? {
+          ...goalOptions[goal],
+          focus: goalFocus[goal],
+        },
+      ])
+    ),
+    levels: levelOptions,
+    contexts: { ...contextOptions, ...story.wording?.contexts },
+  }
+  return JSON.parse(
+    JSON.stringify(words)
+      .replaceAll("%L", course.language)
+      .replaceAll("%C", course.country)
+  ) as LearningWords
+}
+
+export function contextsSummary(
+  contexts: readonly Context[],
+  words: LearningWords
+) {
   if (contexts.length === 0) return null
-  const names = contexts.map((context) => contextOptions[context].short)
+  const names = contexts.map((context) => words.contexts[context].short)
   if (names.length <= 2) return names.join(", ")
   return `${names[0]}, ${names[1]} +${names.length - 2}`
 }
@@ -189,6 +226,8 @@ export const preferencesSchema = z.object({
     .nullable(),
   reminderEnabled: z.boolean(),
   reminderTime: z.enum(REMINDER_TIMES).nullable(),
+  courseId: z.string().regex(/^[a-z]{2}$/),
+  storyId: z.string().regex(/^[a-z0-9-]{1,32}$/),
 })
 
 export type Preferences = z.infer<typeof preferencesSchema> & {
@@ -199,6 +238,7 @@ export type Preferences = z.infer<typeof preferencesSchema> & {
 
 export const ONBOARDING_STEPS = [
   "welcome",
+  "course",
   "goal",
   "level",
   "context",
@@ -207,11 +247,19 @@ export const ONBOARDING_STEPS = [
 ] as const
 export type OnboardingStep = (typeof ONBOARDING_STEPS)[number]
 
+/** The steps a learner goes through: with only one thing to learn, there is nothing to choose. */
+export function onboardingSteps(choices: number): readonly OnboardingStep[] {
+  return choices > 1
+    ? ONBOARDING_STEPS
+    : ONBOARDING_STEPS.filter((step) => step !== "course")
+}
+
 export const stepLabels: Record<OnboardingStep, string> = {
   welcome: "Welcome",
+  course: "What you’ll learn",
   goal: "Your goal",
   level: "Your level",
-  context: "Where you’ll use German",
+  context: "Where you’ll use it",
   daily: "Daily goal",
   plan: "Your plan",
 }
@@ -223,6 +271,8 @@ export const emptyPreferences: Preferences = {
   dailyMinutes: null,
   reminderEnabled: false,
   reminderTime: null,
+  courseId: DEFAULT_COURSE.id,
+  storyId: mainStory(DEFAULT_COURSE).id,
   onboardedAt: null,
   startedAt: null,
   step: "welcome",

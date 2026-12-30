@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server"
 import { z } from "zod"
 
-import { ACTIVE_COURSE, COURSES } from "@/content/courses"
+import { DEFAULT_COURSE, COURSES } from "@/content/courses"
 import { getPublicEnv } from "@/lib/env"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { createClient } from "@/lib/supabase/server"
@@ -18,7 +18,7 @@ import { synthesize } from "@/lib/tts/elevenlabs"
 
 const input = z.object({
   // Pages opened before courses existed don't send one.
-  course: z.enum(Object.keys(COURSES)).default(ACTIVE_COURSE.id),
+  course: z.enum(Object.keys(COURSES)).default(DEFAULT_COURSE.id),
   text: z.string().min(1).max(MAX_TTS_CHARS),
   speaker: z.string().max(16).nullish(),
   speed: z.enum(Object.keys(SPEEDS) as ["normal", "slow"]),

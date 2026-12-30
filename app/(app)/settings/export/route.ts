@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server"
 
+import { isMissingTable } from "@/features/onboarding/data"
 import { requireUser } from "@/lib/auth/session"
 import { createClient } from "@/lib/supabase/server"
 
 const TABLES = [
   "learner_preferences",
+  "learner_courses",
   "placement_attempts",
   "lesson_progress",
   "saved_phrases",
@@ -24,7 +26,8 @@ export async function GET() {
   const results = await Promise.all(
     TABLES.map(async (table) => {
       const { data, error } = await supabase.from(table).select("*")
-      return [table, error ? null : data] as const
+      // A table whose migration isn’t applied yet holds nothing to export.
+      return [table, isMissingTable(error) ? [] : error ? null : data] as const
     })
   )
   if (results.some(([, data]) => data === null))

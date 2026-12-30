@@ -15,6 +15,8 @@ import { useRouter } from "next/navigation"
 import { useState, useSyncExternalStore, useTransition } from "react"
 
 import { Alert } from "@/components/feedback/alert"
+import { COURSES, DEFAULT_COURSE, mainStory } from "@/content/courses"
+import type { TrackIds } from "@/content/courses/tracks"
 import { AppShell } from "@/components/layout/app-shell"
 import { Avatar } from "@/components/learning/avatar"
 import { initialsFor } from "@/components/learning/team-badge"
@@ -28,9 +30,7 @@ import {
   CONTEXTS,
   DAILY_MINUTES,
   REMINDER_TIMES,
-  contextOptions,
-  goalOptions,
-  levelOptions,
+  learningWords,
   type Preferences,
 } from "@/features/onboarding/options"
 import { playFeedback } from "@/features/celebrations/feedback"
@@ -47,6 +47,7 @@ import { cn } from "@/lib/utils"
 
 import type { SettingsResult } from "./actions"
 import {
+  CourseDialog,
   DangerDialog,
   GoalDialog,
   LevelDialog,
@@ -63,6 +64,8 @@ type PreferencePatch = Partial<
     | "dailyMinutes"
     | "reminderEnabled"
     | "reminderTime"
+    | "courseId"
+    | "storyId"
   >
 >
 
@@ -78,6 +81,8 @@ export type SettingsActions = {
 type SettingsScreenProps = {
   shell: { name: string; email: string; counts?: NotebookCounts }
   preferences: Preferences
+  /** The languages and stories to choose from; with one, there is nothing to show. */
+  choices?: readonly TrackIds[]
   actions: SettingsActions
   /** Where the data download comes from; the preview has no real file. */
   exportHref?: string
@@ -156,6 +161,7 @@ const subscribe = () => () => {}
 export function SettingsScreen({
   shell,
   preferences: initial,
+  choices = [],
   actions,
   exportHref = "/settings/export",
   reminders,
@@ -184,8 +190,19 @@ export function SettingsScreen({
     { kind: "saved" } | { kind: "error"; title: string; message: string } | null
   >(null)
   const [dialog, setDialog] = useState<
-    "profile" | "goal" | "level" | "password" | "reset" | "delete" | null
+    | "profile"
+    | "course"
+    | "goal"
+    | "level"
+    | "password"
+    | "reset"
+    | "delete"
+    | null
   >(null)
+  const course = COURSES[prefs.courseId] ?? DEFAULT_COURSE
+  const story =
+    course.stories.find(({ id }) => id === prefs.storyId) ?? mainStory(course)
+  const words = learningWords(course, story)
   const [notice, setNotice] = useState<string | null>(null)
   const [signingOut, startSignOut] = useTransition()
 
@@ -249,11 +266,28 @@ export function SettingsScreen({
             </Button>
           </div>
           <ul className="mt-4 divide-y divide-border-subtle border-t border-border-subtle">
+            {choices.length > 1 && (
+              <li className={rowClass}>
+                <div>
+                  <p className="text-sm text-muted-foreground">Learning</p>
+                  <p className="font-semibold">
+                    {course.language} · {story.name}
+                  </p>
+                </div>
+                <Button
+                  variant="link"
+                  aria-label="Change language or story"
+                  onClick={open("course")}
+                >
+                  Change
+                </Button>
+              </li>
+            )}
             <li className={rowClass}>
               <div>
                 <p className="text-sm text-muted-foreground">Main goal</p>
                 <p className="font-semibold">
-                  {prefs.goal ? goalOptions[prefs.goal].title : "Not set"}
+                  {prefs.goal ? words.goals[prefs.goal].title : "Not set"}
                 </p>
               </div>
               <Button
@@ -271,7 +305,7 @@ export function SettingsScreen({
                 </p>
                 <p className="font-semibold">
                   {prefs.startLevel
-                    ? levelOptions[prefs.startLevel].title
+                    ? words.levels[prefs.startLevel].title
                     : "Not set"}
                 </p>
               </div>
@@ -328,7 +362,7 @@ export function SettingsScreen({
                       })
                     }
                   >
-                    {contextOptions[context].short}
+                    {words.contexts[context].short}
                   </Chip>
                 )
               })}
@@ -586,7 +620,19 @@ export function SettingsScreen({
           return result
         }}
       />
+      <CourseDialog
+        open={dialog === "course"}
+        onOpenChange={close("course")}
+        current={{ courseId: course.id, storyId: story.id }}
+        choices={choices}
+        onSave={async (ids) => {
+          const result = await save(ids)
+          if (result.ok) router.refresh()
+          return result
+        }}
+      />
       <GoalDialog
+        words={words}
         open={dialog === "goal"}
         onOpenChange={close("goal")}
         current={prefs.goal}
@@ -597,6 +643,7 @@ export function SettingsScreen({
         }}
       />
       <LevelDialog
+        words={words}
         open={dialog === "level"}
         onOpenChange={close("level")}
         current={prefs.startLevel}

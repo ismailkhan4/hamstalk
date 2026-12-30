@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 
-import { ACTIVE_COURSE } from "@/content/courses"
+import { useCourse } from "@/content/courses/context"
 import { cn } from "@/lib/utils"
 
 import { useEconomy } from "../economy-context"
@@ -12,6 +12,7 @@ import { Nut } from "./nut"
 
 /** The shell's nut count and Akku, linking to the shop. Nothing until economy.sql is applied. */
 export function StashStats({ className }: { className?: string }) {
+  const course = useCourse()
   const economy = useEconomy()
   if (!economy) return null
   return (
@@ -33,8 +34,8 @@ export function StashStats({ className }: { className?: string }) {
           {economy.akku}
         </span>
         <span className="sr-only">
-          , {ACTIVE_COURSE.phrases.akku} {economy.akku} of {AKKU_MAX} bars. Open
-          the shop
+          , {course.phrases.akku} {economy.akku} of {AKKU_MAX} bars. Open the
+          shop
         </span>
       </span>
     </Link>

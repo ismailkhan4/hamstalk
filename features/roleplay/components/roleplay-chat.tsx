@@ -11,7 +11,7 @@ import { Avatar, type Person } from "@/components/learning/avatar"
 import { TargetText } from "@/components/learning/target-text"
 import { Button } from "@/components/ui/button"
 import { buttonVariants } from "@/components/ui/button-variants"
-import { ACTIVE_COURSE, TARGET_LANG } from "@/content/courses"
+import { useCourse } from "@/content/courses/context"
 import type { Roleplay } from "@/content/courses/de/roleplays"
 import { celebrate } from "@/features/celebrations/confetti"
 import { playFeedback } from "@/features/celebrations/feedback"
@@ -58,6 +58,7 @@ export function RoleplayChat({
   character: { id: string; name: string; initials: string; role: string }
   actions: RoleplayActions
 }) {
+  const course = useCourse()
   const [messages, setMessages] = useState<Message[]>([])
   const [draft, setDraft] = useState("")
   const [met, setMet] = useState<string[]>([])
@@ -383,7 +384,7 @@ export function RoleplayChat({
                   </label>
                   <textarea
                     id="roleplay-input"
-                    lang={TARGET_LANG}
+                    lang={course.lang}
                     rows={1}
                     maxLength={300}
                     value={draft}
@@ -394,7 +395,7 @@ export function RoleplayChat({
                         send(draft)
                       }
                     }}
-                    placeholder={`Write in ${ACTIVE_COURSE.language} …`}
+                    placeholder={`Write in ${course.language} …`}
                     className="min-h-12 flex-1 resize-none rounded-xl border-2 border-input bg-card px-3 py-2.5 text-lg focus-visible:border-primary focus-visible:outline-none"
                   />
                   <Button

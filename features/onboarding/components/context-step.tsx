@@ -1,6 +1,6 @@
 import {
   CalendarDays,
-  Code,
+  ClipboardList,
   Coffee,
   Headphones,
   Mail,
@@ -10,15 +10,17 @@ import {
   type LucideIcon,
 } from "lucide-react"
 
+import { useCourse } from "@/content/courses/context"
 import { ChoiceRow } from "@/components/forms/choice-row"
 
-import { CONTEXTS, contextOptions, type Context } from "../options"
+import { CONTEXTS, type Context } from "../options"
+import { useLearningWords } from "../use-learning-words"
 import { StepHeading } from "./step-heading"
 
 const icons: Record<Context, LucideIcon> = {
   standups: MessagesSquare,
   meetings: CalendarDays,
-  technical: Code,
+  technical: ClipboardList,
   interviews: UserRound,
   messaging: Mail,
   everyday: Coffee,
@@ -32,6 +34,8 @@ type ContextStepProps = {
 }
 
 export function ContextStep({ value, onChange }: ContextStepProps) {
+  const { language } = useCourse()
+  const words = useLearningWords()
   function toggle(context: Context, checked: boolean) {
     const next = checked
       ? [...value, context]
@@ -42,8 +46,8 @@ export function ContextStep({ value, onChange }: ContextStepProps) {
   return (
     <>
       <StepHeading
-        title="Where would you like to use your German?"
-        lede="Choose the situations you care about. We’ll practise these first and mix in the everyday German you need anyway."
+        title={`Where would you like to use your ${language}?`}
+        lede={`Choose the situations you care about. We’ll practise these first and mix in the everyday ${language} you need anyway.`}
       />
       <fieldset className="mt-8">
         <legend className="flex w-full justify-between text-sm">
@@ -63,8 +67,8 @@ export function ContextStep({ value, onChange }: ContextStepProps) {
                 value={context}
                 checked={value.includes(context)}
                 onChange={(checked) => toggle(context, checked)}
-                title={contextOptions[context].title}
-                description={contextOptions[context].text}
+                title={words.contexts[context].title}
+                description={words.contexts[context].text}
                 leading={
                   <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-inset text-secondary-text group-has-checked:bg-card">
                     <Icon aria-hidden="true" className="size-[17px]" />

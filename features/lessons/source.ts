@@ -2,7 +2,7 @@ import "server-only"
 
 import * as Sentry from "@sentry/nextjs"
 
-import { getLesson } from "@/content/courses/de/lessons/registry"
+import { getLesson } from "@/content/courses/catalogue"
 import type { createClient } from "@/lib/supabase/server"
 
 import { loadLiveLesson } from "@/features/content/data"

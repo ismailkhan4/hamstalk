@@ -19,6 +19,7 @@ export default async function TeamPage() {
       name={learner.name}
       email={learner.user.email}
       counts={learner.counts}
+      track={learner.track}
       startedAt={learner.preferences.startedAt}
       progress={learner.progress}
       completedStandups={completedStandups}

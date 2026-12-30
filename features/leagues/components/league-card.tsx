@@ -1,13 +1,19 @@
 import { ArrowRight } from "lucide-react"
 import Link from "next/link"
 
-import { ACTIVE_COURSE, TARGET_LANG } from "@/content/courses"
+import type { Course } from "@/content/courses"
 
 import { divisionName, ordinal, zoneOf, type League } from "../model"
 import { DivisionCrest } from "./division-crest"
 
 /** Home's glance at the league: division, place and what it means right now. */
-export function LeagueCard({ league }: { league: League }) {
+export function LeagueCard({
+  league,
+  course,
+}: {
+  league: League
+  course: Course
+}) {
   const me = league.table.find((row) => row.me)
   const size = league.table.length
   const zone = me ? zoneOf(me.rank, size, league) : null
@@ -29,8 +35,10 @@ export function LeagueCard({ league }: { league: League }) {
       <DivisionCrest division={league.division} size={44} />
       <div className="min-w-0 flex-1">
         <p className="font-display text-lg font-semibold">
-          <span lang={TARGET_LANG}>{divisionName(league.division)}</span>
-          <span className="sr-only"> · {ACTIVE_COURSE.phrases.league}</span>
+          <span lang={course.lang}>
+            {divisionName(course, league.division)}
+          </span>
+          <span className="sr-only"> · {course.phrases.league}</span>
         </p>
         <p className="text-sm font-semibold text-secondary-text">{status}</p>
       </div>

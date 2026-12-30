@@ -1,17 +1,11 @@
-import { TARGET_LANG } from "@/content/courses"
+import { useCourse, useStory } from "@/content/courses/context"
 import { Avatar } from "@/components/learning/avatar"
 import { initialsFor } from "@/components/learning/team-badge"
-
-const team = [
-  { person: "lf", initials: "LF", name: "Lena Fischer", role: "Team lead" },
-  { person: "jk", initials: "JK", name: "Jonas Krüger", role: "Backend" },
-  { person: "ao", initials: "AÖ", name: "Aylin Öztürk", role: "Design" },
-] as const
 
 const steps = [
   "Your goal",
   "Your starting level",
-  "Where you’ll use German",
+  "Where you’ll use it",
   "Your daily time",
   "Your first missions",
 ]
@@ -23,30 +17,30 @@ export function WelcomeStep({
   firstName: string
   fullName: string
 }) {
+  const course = useCourse()
+  const story = useStory()
   return (
     <>
       <h1
-        lang={TARGET_LANG}
+        lang={course.lang}
         className="font-voice text-[clamp(44px,5.6vw,72px)] leading-[1.02] tracking-[-0.022em]"
       >
-        Willkommen im Team!
+        {course.phrases.welcome}
       </h1>
       <p className="mt-4 max-w-[56ch] text-body-lg text-secondary-text">
-        You’re joining Hamstalk. Let’s set up your German-learning journey so
-        your first mission fits your goals.
+        You’re joining Hamstalk. Let’s set up your {course.language}-learning
+        journey so your first mission fits your goals.
       </p>
       <ol
-        aria-label="Your team at Kaffeesatz GmbH"
+        aria-label={`Your team at ${story.world.company}`}
         className="mt-10 grid grid-cols-2 gap-6 sm:grid-cols-4"
       >
-        {team.map((member) => (
-          <li key={member.name}>
-            <Avatar
-              person={member.person}
-              initials={member.initials}
-              size="xl"
-            />
-            <p className="mt-3 text-[0.9375rem] font-semibold">{member.name}</p>
+        {story.cast.slice(0, 3).map((member) => (
+          <li key={member.id}>
+            <Avatar person={member.id} initials={member.initials} size="xl" />
+            <p className="mt-3 text-[0.9375rem] font-semibold">
+              {member.fullName ?? member.name}
+            </p>
             <p className="text-sm text-muted-foreground">{member.role}</p>
           </li>
         ))}
@@ -60,7 +54,7 @@ export function WelcomeStep({
           <p className="mt-3 text-[0.9375rem] font-semibold text-spark-text">
             {firstName} (you)
           </p>
-          <p className="text-sm text-muted-foreground">Frontend, from today</p>
+          <p className="text-sm text-muted-foreground">{story.you}</p>
         </li>
       </ol>
       <ol className="mt-10 grid gap-4 border-t border-border pt-5 sm:grid-cols-5">

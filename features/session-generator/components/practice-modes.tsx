@@ -7,11 +7,15 @@ import {
 } from "lucide-react"
 import Link from "next/link"
 
-import { getLevel } from "@/content/courses/de/curriculum"
-import { isLessonAvailable } from "@/content/courses/de/availability"
+import type { Track } from "@/content/courses/tracks"
+import { isLessonAvailable } from "@/content/courses/catalogue"
 import { Mascot } from "@/features/celebrations/mascot"
 import { MASCOT_NAME } from "@/features/celebrations/mascot-name"
-import { isUnitCompleted, type LessonProgress } from "@/features/path/model"
+import {
+  a1Units,
+  isUnitCompleted,
+  type LessonProgress,
+} from "@/features/path/model"
 import { cn } from "@/lib/utils"
 
 /**
@@ -19,16 +23,18 @@ import { cn } from "@/lib/utils"
  * every finished unit.
  */
 export function PracticeModes({
+  track,
   progress,
   mistakes,
   expressPassed,
 }: {
+  track: Track
   progress: LessonProgress[]
   mistakes: number
   expressPassed: readonly string[]
 }) {
   const started = progress.some((entry) => entry.status === "completed")
-  const units = getLevel("A1").units.filter((unit) =>
+  const units = a1Units(track).filter((unit) =>
     unit.lessons.some((lesson) => isLessonAvailable(lesson.id))
   )
 
@@ -55,7 +61,7 @@ export function PracticeModes({
             </span>
             <span className="block text-sm font-semibold text-secondary-text">
               {started
-                ? `${MASCOT_NAME} mixes what you’ve nearly got with what you missed. No Akku needed.`
+                ? `${MASCOT_NAME} mixes what you’ve nearly got with what you missed. No ${track.course.phrases.akku} needed.`
                 : "Practice is built from exercises you’ve already met."}
             </span>
           </span>

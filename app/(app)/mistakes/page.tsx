@@ -16,7 +16,7 @@ export default async function MistakesPage({ searchParams }: Props) {
   const learner = await loadLearner("/mistakes")
   if (learner === "database-not-ready") return <DatabaseNotReady />
   const [mistakes, params] = await Promise.all([
-    loadMistakes(await createClient()),
+    loadMistakes(await createClient(), learner.track.course.id),
     searchParams,
   ])
 

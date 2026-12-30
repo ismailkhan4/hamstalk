@@ -1,8 +1,7 @@
 import { Suspense } from "react"
 
-import { ACTIVE_COURSE, TARGET_LANG } from "@/content/courses"
 import { AppShell } from "@/components/layout/app-shell"
-import { isLessonAvailable } from "@/content/courses/de/availability"
+import { isLessonAvailable } from "@/content/courses/catalogue"
 import { HowItWorks, PlanPanel, TeamCard } from "./home-panels"
 import { MissionCard } from "./mission-card"
 import { TodayPlan } from "@/features/economy/components/today-plan"
@@ -12,14 +11,19 @@ import type { League } from "@/features/leagues/model"
 import { dayAtCompany } from "@/features/learner/day-at-company"
 import type { Learner } from "@/features/learner/load-learner"
 import { isPreviewLevel } from "@/features/onboarding/plan"
-import { currentUnitNumber, homeLevel, nextLesson } from "@/features/path/model"
+import {
+  a1Units,
+  currentUnitNumber,
+  homeLevel,
+  nextLesson,
+} from "@/features/path/model"
 import { LineStrip } from "@/features/path/components/line-strip"
 import { currentSection, transitLine } from "@/features/path/transit"
 import { TodayPanel } from "@/features/streaks/components/today-panel"
 
 type HomeViewProps = Pick<
   Learner,
-  "name" | "firstName" | "preferences" | "progress"
+  "name" | "firstName" | "preferences" | "track" | "progress"
 > & {
   email: string
   counts?: Learner["counts"]
@@ -35,25 +39,28 @@ export function HomeView({
   firstName,
   email,
   preferences,
+  track,
   progress,
   counts,
   completedStandups,
   economy,
   league = null,
 }: HomeViewProps) {
+  const { course, story } = track
   const line = transitLine(
+    track,
     "A1",
     preferences.startLevel,
     progress,
     completedStandups
   )
   const section = currentSection(line)
-  const next = nextLesson(preferences.startLevel, progress)
-  const currentUnit = currentUnitNumber(preferences.startLevel, progress)
+  const next = nextLesson(track, preferences.startLevel, progress)
+  const currentUnit = currentUnitNumber(track, preferences.startLevel, progress)
   const preview = preferences.startLevel
-    ? isPreviewLevel(preferences.startLevel)
+    ? isPreviewLevel(track, preferences.startLevel)
     : false
-  const level = homeLevel(preferences.startLevel)
+  const level = homeLevel(track, preferences.startLevel)
   const nothingDone = progress.length === 0
   const nextOpen = next ? isLessonAvailable(next.lesson.id) : false
 
@@ -65,7 +72,9 @@ export function HomeView({
         ? "Welcome to the team. Your first lessons are being built and will open here as soon as they’re ready."
         : next.resumeAt !== null
           ? `Welcome back. ${next.lesson.title} is saved at exercise ${next.resumeAt + 1}.`
-          : `Next: ${next.lesson.goal.charAt(0).toLowerCase()}${next.lesson.goal.slice(1)}.`
+          : next.lesson.goal
+            ? `Next: ${next.lesson.goal.charAt(0).toLowerCase()}${next.lesson.goal.slice(1).replace(/\.$/, "")}.`
+            : `Next: ${next.lesson.title}.`
 
   return (
     <AppShell name={name} email={email} counts={counts}>
@@ -77,13 +86,14 @@ export function HomeView({
           <header className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-sm text-muted-foreground">
-                Day {dayAtCompany(preferences.startedAt)} at Kaffeesatz GmbH
+                Day {dayAtCompany(preferences.startedAt)} at{" "}
+                {story.world.company}
               </p>
               <h1
-                lang={TARGET_LANG}
+                lang={course.lang}
                 className="mt-1 font-voice text-[clamp(40px,4.5vw,56px)] leading-tight"
               >
-                {ACTIVE_COURSE.phrases.greeting.replace("%N", firstName)}
+                {course.phrases.greeting.replace("%N", firstName)}
               </h1>
               <p className="mt-2 max-w-[56ch] text-body-lg text-secondary-text">
                 {message}
@@ -92,7 +102,7 @@ export function HomeView({
             <span className="rounded-lg bg-level-a1-subtle px-3 py-2 text-sm font-bold text-level-a1">
               {preview
                 ? `${level} · preview`
-                : `A1 · Unit ${Math.min(currentUnit, 8)}`}
+                : `A1 · Unit ${Math.min(currentUnit, a1Units(track).length)}`}
             </span>
           </header>
           {preview && (
@@ -105,9 +115,12 @@ export function HomeView({
           <Suspense fallback={null}>
             <TodayPanel />
           </Suspense>
-          {section && <LineStrip line={line} section={section} />}
+          {section && (
+            <LineStrip course={course} line={line} section={section} />
+          )}
           {next && (
             <MissionCard
+              course={course}
               next={next}
               missionNumber={
                 preferences.startLevel === "beginner" && next.unit.number === 1
@@ -117,15 +130,15 @@ export function HomeView({
               firstName={firstName}
             />
           )}
-          {economy && <TodayPlan economy={economy} />}
-          {league && <LeagueCard league={league} />}
-          <TeamCard name={name} />
+          {economy && <TodayPlan course={course} economy={economy} />}
+          {league && <LeagueCard course={course} league={league} />}
+          <TeamCard story={story} name={name} />
         </div>
         <aside
           className="flex flex-col gap-8 xl:border-l xl:border-border-subtle xl:pl-8"
           aria-label="Your plan and path"
         >
-          <PlanPanel preferences={preferences} />
+          <PlanPanel track={track} preferences={preferences} />
           <HowItWorks />
         </aside>
       </main>

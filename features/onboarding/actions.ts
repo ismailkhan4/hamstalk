@@ -1,15 +1,18 @@
 "use server"
 
+import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { z } from "zod"
 
+import { canChoose, learnerTrack } from "@/features/learner/track"
 import { requireUser } from "@/lib/auth/session"
 import { trackServer } from "@/lib/analytics/server"
 import { createClient } from "@/lib/supabase/server"
 import type { Database } from "@/lib/supabase/database.types"
 
-import { isMissingTable } from "./data"
+import { isMissingTable, loadPreferences } from "./data"
 import { ONBOARDING_STEPS, preferencesSchema } from "./options"
+import { firstMission } from "./plan"
 
 export type SaveResult = { ok: true } | { ok: false; message: string }
 
@@ -47,12 +50,20 @@ export async function saveOnboardingStepAction(
   if (patch.reminderEnabled !== undefined)
     row.reminder_enabled = patch.reminderEnabled
   if (patch.reminderTime !== undefined) row.reminder_time = patch.reminderTime
+  if (patch.courseId !== undefined && patch.storyId !== undefined) {
+    if (!canChoose({ courseId: patch.courseId, storyId: patch.storyId }))
+      return { ok: false, message: SAVE_FAILED }
+    row.course_id = patch.courseId
+    row.story_id = patch.storyId
+  }
 
   const { error } = await supabase
     .from("learner_preferences")
     .upsert(row, { onConflict: "user_id" })
   if (isMissingTable(error)) return { ok: false, message: DATABASE_NOT_READY }
   if (error) return { ok: false, message: SAVE_FAILED }
+  // The layouts hold the course, and they only render again when told to.
+  if (patch.courseId !== undefined) revalidatePath("/", "layout")
   return { ok: true }
 }
 
@@ -67,5 +78,10 @@ export async function finishOnboardingAction(): Promise<SaveResult> {
   if (isMissingTable(error)) return { ok: false, message: DATABASE_NOT_READY }
   if (error) return { ok: false, message: SAVE_FAILED }
   trackServer(user.id, "onboarding_completed", {})
-  redirect("/onboarding/ready")
+  const preferences = await loadPreferences(supabase, user.id)
+  const mission = firstMission(
+    learnerTrack(preferences),
+    preferences.startLevel ?? "beginner"
+  )
+  redirect(mission ? `/learn/${mission.id}` : "/home")
 }

@@ -1,4 +1,3 @@
-import { ACTIVE_COURSE, mainStory } from "@/content/courses"
 import { MASCOT_NAME } from "@/features/celebrations/mascot-name"
 
 /**
@@ -51,7 +50,7 @@ export const TEMPLATES: Record<ReminderKind, readonly Template[]> = {
     {
       id: "d-team",
       write: () => ({
-        title: `Your team at ${mainStory(ACTIVE_COURSE).world.company} is in`,
+        title: "Your team is in",
         body: "Today’s lesson is ready whenever you are.",
         href: "/home",
       }),

@@ -12,7 +12,10 @@ export const metadata: Metadata = { title: "Activity" }
 export default async function ActivityPage() {
   const learner = await loadLearner("/activity")
   if (learner === "database-not-ready") return <DatabaseNotReady />
-  const entries = await loadActivity(await createClient())
+  const entries = await loadActivity(
+    await createClient(),
+    learner.track.course.id
+  )
 
   return (
     <AppShell

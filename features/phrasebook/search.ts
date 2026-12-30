@@ -1,8 +1,6 @@
-import { ACTIVE_COURSE } from "@/content/courses"
-
 export function fold(text: string) {
   return text
-    .toLocaleLowerCase(ACTIVE_COURSE.locale)
+    .toLowerCase()
     .replaceAll("ß", "ss")
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
@@ -14,7 +12,7 @@ function withUmlauts(query: string) {
 }
 
 export function matchesQuery(text: string, query: string) {
-  const needle = query.trim().toLocaleLowerCase(ACTIVE_COURSE.locale)
+  const needle = query.trim().toLowerCase()
   if (!needle) return true
   const haystack = fold(text)
   return (

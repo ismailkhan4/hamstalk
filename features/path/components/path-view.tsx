@@ -2,12 +2,10 @@ import { Compass } from "lucide-react"
 import Link from "next/link"
 
 import { AppShell } from "@/components/layout/app-shell"
-import {
-  getLevel,
-  getUnit,
-  levels,
-  type CefrLevel,
-} from "@/content/courses/de/curriculum"
+import { getUnit } from "@/content/courses/catalogue"
+import { hasPlacement } from "@/features/placement/questions"
+import { hasUnit, levelOf } from "@/content/courses/tracks"
+import type { CefrLevel } from "@/content/courses/map"
 import type { Learner } from "@/features/learner/load-learner"
 
 import { completedUnitCount, homeLevel, nextLesson } from "../model"
@@ -16,7 +14,10 @@ import { LevelTabs } from "./level-tabs"
 import { LineLegend } from "./line-legend"
 import { LINE_COLOR, TransitLine } from "./transit-line"
 
-type PathViewProps = Pick<Learner, "name" | "preferences" | "progress"> & {
+type PathViewProps = Pick<
+  Learner,
+  "name" | "preferences" | "track" | "progress"
+> & {
   email: string
   counts?: Learner["counts"]
   completedStandups: string[]
@@ -32,6 +33,7 @@ export function PathView({
   name,
   email,
   preferences,
+  track,
   progress,
   counts,
   completedStandups,
@@ -39,24 +41,29 @@ export function PathView({
   params,
   basePath = "/path",
 }: PathViewProps) {
-  const home = homeLevel(preferences.startLevel)
+  const home = homeLevel(track, preferences.startLevel)
   // An older link may name a unit instead of a level: open that unit's line.
   const linkedUnit =
-    typeof params.unit === "string" ? getUnit(params.unit) : null
-  const requested = levels.find(
+    typeof params.unit === "string" && hasUnit(track, params.unit)
+      ? getUnit(params.unit)
+      : null
+  const requested = track.levels.find(
     (level) => level.code.toLowerCase() === params.level
   )?.code
   const selectedLevel: CefrLevel = requested ?? linkedUnit?.level ?? home
-  const level = getLevel(selectedLevel)
+  const level = levelOf(track, selectedLevel)
+  if (!level) throw new Error(`No ${selectedLevel} in ${track.course.id}`)
   const line = transitLine(
+    track,
     selectedLevel,
     preferences.startLevel,
     progress,
     completedStandups,
     expressPassed
   )
-  const next = nextLesson(preferences.startLevel, progress)
-  const doneUnits = completedUnitCount(selectedLevel, progress)
+  const next = nextLesson(track, preferences.startLevel, progress)
+  const hasStandups = line.sections.some(({ standup }) => standup !== "planned")
+  const doneUnits = completedUnitCount(track, selectedLevel, progress)
 
   return (
     <AppShell name={name} email={email} counts={counts}>
@@ -66,11 +73,17 @@ export function PathView({
       >
         <h1 className="font-display text-h1 font-semibold">Learning path</h1>
         <p className="mt-2 max-w-[62ch] text-body-lg font-semibold text-secondary-text">
-          Your route from the first Hallo to B2. Each level is a line, each
-          lesson a station, and every unit ends at the team standup.
+          Your route from the first {track.course.phrases.hello} onwards. Each
+          level is a line, each lesson a station
+          {hasStandups ? ", and every unit ends at the team standup." : "."}
         </p>
         <div className="mt-6 max-w-3xl">
-          <LevelTabs selected={selectedLevel} home={home} basePath={basePath} />
+          <LevelTabs
+            track={track}
+            selected={selectedLevel}
+            home={home}
+            basePath={basePath}
+          />
         </div>
 
         <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,320px)] xl:gap-14">
@@ -105,6 +118,7 @@ export function PathView({
 
             <div className="mt-4">
               <TransitLine
+                track={track}
                 line={line}
                 resumeAt={next?.resumeAt ?? null}
                 guideHref={(unitId) => `${basePath}/guide/${unitId}`}
@@ -113,8 +127,12 @@ export function PathView({
           </div>
 
           <aside className="flex flex-col gap-6 lg:sticky lg:top-6 lg:self-start">
-            <LineLegend level={selectedLevel} />
-            {selectedLevel === "A1" && (
+            <LineLegend
+              standups={hasStandups}
+              course={track.course}
+              level={selectedLevel}
+            />
+            {selectedLevel === "A1" && hasPlacement(track.course) && (
               <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl border-2 border-dashed border-input p-4 text-sm font-semibold">
                 <Compass
                   aria-hidden="true"

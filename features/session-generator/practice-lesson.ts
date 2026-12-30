@@ -1,4 +1,5 @@
-import { getLesson } from "@/content/courses/de/lessons/registry"
+import { getLesson } from "@/content/courses/catalogue"
+import { DEFAULT_COURSE, mainStory, type Story } from "@/content/courses"
 import { conceptTag } from "@/features/lessons/pool/records"
 import { exerciseKeyAt, isGraded, type Lesson } from "@/features/lessons/schema"
 
@@ -51,7 +52,8 @@ const COPY: Record<
 export function practiceLesson(
   kind: PracticeKind,
   picked: Picked[],
-  unit?: number
+  unit?: number,
+  story: Story = mainStory(DEFAULT_COURSE)
 ): Lesson {
   const copy = COPY[kind](unit)
   return {
@@ -68,7 +70,10 @@ export function practiceLesson(
       .filter(Boolean)
       .join(" · "),
     intro: {
-      speaker: { person: "lf", initials: "LF" },
+      speaker: {
+        person: story.cast[0]?.id ?? "me",
+        initials: story.cast[0]?.initials ?? "",
+      },
       target: copy.title,
       native: copy.goal,
     },

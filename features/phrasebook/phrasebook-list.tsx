@@ -1,5 +1,6 @@
 "use client"
 
+import { useCourse } from "@/content/courses/context"
 import { Bookmark, BookmarkCheck, Search, X } from "lucide-react"
 import Link from "next/link"
 import { useMemo, useState } from "react"
@@ -25,6 +26,7 @@ export function PhrasebookList({
   due,
   onToggleSave,
 }: PhrasebookListProps) {
+  const { language } = useCourse()
   const [query, setQuery] = useState("")
   const [topic, setTopic] = useState<string | null>(null)
   const [removed, setRemoved] = useState<Set<string>>(new Set())
@@ -99,8 +101,8 @@ export function PhrasebookList({
             />
             <input
               type="search"
-              aria-label="Search German or English"
-              placeholder="Search German or English"
+              aria-label={`Search ${language} or English`}
+              placeholder={`Search ${language} or English`}
               autoComplete="off"
               value={query}
               onChange={(event) => setQuery(event.target.value)}

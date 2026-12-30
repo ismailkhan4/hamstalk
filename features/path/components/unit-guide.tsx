@@ -4,9 +4,9 @@ import Link from "next/link"
 import { AppShell } from "@/components/layout/app-shell"
 import { ArticleWord } from "@/components/learning/article-word"
 import { TargetText } from "@/components/learning/target-text"
-import { TARGET_LANG } from "@/content/courses"
-import type { Unit } from "@/content/courses/de/curriculum"
-import { getLesson } from "@/content/courses/de/lessons/registry"
+import type { Course } from "@/content/courses"
+import type { Unit } from "@/content/courses/map"
+import { getLesson } from "@/content/courses/catalogue"
 import type { Learner } from "@/features/learner/load-learner"
 import { personalise, type TipExercise } from "@/features/lessons/schema"
 
@@ -17,6 +17,7 @@ type UnitGuideProps = Pick<Learner, "name"> & {
   counts?: Learner["counts"]
   email: string
   unit: Unit
+  course: Course
   learner: { firstName: string; initials: string }
 }
 
@@ -29,6 +30,7 @@ export function UnitGuide({
   email,
   counts,
   unit,
+  course,
   learner,
 }: UnitGuideProps) {
   const lineHref = `/path?level=${unit.level.toLowerCase()}#${unit.id}`
@@ -135,7 +137,7 @@ export function UnitGuide({
                   className="rounded-2xl border-2 border-border bg-card p-4 sm:p-5"
                 >
                   <p className="text-xs font-extrabold tracking-wider text-muted-foreground uppercase">
-                    <span lang={lesson.titleInTarget ? TARGET_LANG : undefined}>
+                    <span lang={lesson.titleInTarget ? course.lang : undefined}>
                       {lesson.title}
                     </span>
                   </p>

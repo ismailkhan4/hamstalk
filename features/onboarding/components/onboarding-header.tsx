@@ -3,10 +3,11 @@ import Link from "next/link"
 import { Logo } from "@/components/brand/logo"
 import { cn } from "@/lib/utils"
 
-import { ONBOARDING_STEPS, stepLabels, type OnboardingStep } from "../options"
+import { stepLabels, type OnboardingStep } from "../options"
 
 const timeHints: Record<OnboardingStep, string> = {
   welcome: "About 2 min",
+  course: "About 2 min left",
   goal: "About 1 min left",
   level: "About 1 min left",
   context: "Almost done",
@@ -15,8 +16,15 @@ const timeHints: Record<OnboardingStep, string> = {
 }
 
 /** The branch rail from the logo: done steps are spruce, the current step is the coral "you" node. */
-export function OnboardingHeader({ step }: { step: OnboardingStep }) {
-  const index = ONBOARDING_STEPS.indexOf(step)
+export function OnboardingHeader({
+  step,
+  steps,
+}: {
+  step: OnboardingStep
+  steps: readonly OnboardingStep[]
+}) {
+  const index = steps.indexOf(step)
+  const last = steps.length - 1
   const isPlan = step === "plan"
 
   return (
@@ -33,9 +41,9 @@ export function OnboardingHeader({ step }: { step: OnboardingStep }) {
             <span className="absolute inset-x-1.5 top-1/2 h-0.5 -translate-y-1/2 bg-border" />
             <span
               className="absolute top-1/2 left-1.5 h-0.5 -translate-y-1/2 bg-primary transition-[width] duration-(--duration-slower) ease-out"
-              style={{ width: `calc((100% - 12px) * ${index / 5})` }}
+              style={{ width: `calc((100% - 12px) * ${index / last})` }}
             />
-            {ONBOARDING_STEPS.map((key, i) => (
+            {steps.map((key, i) => (
               <li
                 key={key}
                 className={cn(
@@ -43,7 +51,7 @@ export function OnboardingHeader({ step }: { step: OnboardingStep }) {
                   i < index && "border-primary bg-primary",
                   i === index &&
                     "border-spark bg-spark shadow-[0_0_0_4px_color-mix(in_srgb,var(--spark)_22%,transparent)]",
-                  i === 5 && i !== index && "border-dashed"
+                  i === last && i !== index && "border-dashed"
                 )}
               />
             ))}
@@ -51,13 +59,13 @@ export function OnboardingHeader({ step }: { step: OnboardingStep }) {
           <p className="flex justify-between text-xs">
             <span className="font-semibold">{stepLabels[step]}</span>
             <span className="text-muted-foreground">
-              {isPlan ? "All set" : `Step ${index + 1} of 5`}
+              {isPlan ? "All set" : `Step ${index + 1} of ${last}`}
             </span>
           </p>
         </div>
         <p className="ml-auto min-w-0 text-right text-sm text-muted-foreground sm:ml-0 sm:shrink-0">
           <span className="sm:hidden">
-            {isPlan ? "All set · " : `Step ${index + 1} of 5 · `}
+            {isPlan ? "All set · " : `Step ${index + 1} of ${last} · `}
           </span>
           {timeHints[step]}
         </p>

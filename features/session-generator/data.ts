@@ -1,6 +1,7 @@
 import "server-only"
 
-import { getUnit } from "@/content/courses/de/curriculum"
+import { getUnit } from "@/content/courses/catalogue"
+import type { Track } from "@/content/courses/tracks"
 import type { Lesson } from "@/features/lessons/schema"
 import { isUnitCompleted, type LessonProgress } from "@/features/path/model"
 import type { createClient } from "@/lib/supabase/server"
@@ -51,6 +52,7 @@ export async function startPractice(
   supabase: Supabase,
   userId: string,
   kind: PracticeKind,
+  track: Track,
   progress: LessonProgress[],
   unitId?: string
 ): Promise<PracticeSession> {
@@ -109,6 +111,6 @@ export async function startPractice(
     ok: true,
     sessionId: session.id,
     picked,
-    lesson: practiceLesson(kind, picked, unit?.number),
+    lesson: practiceLesson(kind, picked, unit?.number, track.story),
   }
 }

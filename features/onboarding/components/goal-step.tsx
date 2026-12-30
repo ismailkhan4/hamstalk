@@ -1,21 +1,23 @@
 import {
   BookOpen,
   Briefcase,
-  Code,
+  Handshake,
   Compass,
   House,
   Users,
   type LucideIcon,
 } from "lucide-react"
 
+import { useCourse } from "@/content/courses/context"
 import { ChoiceRow } from "@/components/forms/choice-row"
 
-import { GOALS, goalOptions, type Goal } from "../options"
+import { GOALS, type Goal } from "../options"
+import { useLearningWords } from "../use-learning-words"
 import { StepHeading } from "./step-heading"
 
 const icons: Record<Goal, LucideIcon> = {
   work: Briefcase,
-  interviews: Code,
+  interviews: Handshake,
   colleagues: Users,
   everyday: House,
   general: BookOpen,
@@ -29,10 +31,12 @@ export function GoalStep({
   value: Goal | null
   onChange: (goal: Goal) => void
 }) {
+  const { language } = useCourse()
+  const words = useLearningWords()
   return (
     <>
       <StepHeading
-        title="What are you learning German for?"
+        title={`What are you learning ${language} for?`}
         lede="Pick the one that matters most right now. It shapes your first missions, and you can change it later."
       />
       <fieldset className="mt-8">
@@ -48,8 +52,8 @@ export function GoalStep({
                 value={goal}
                 checked={value === goal}
                 onChange={() => onChange(goal)}
-                title={goalOptions[goal].title}
-                description={goalOptions[goal].text}
+                title={words.goals[goal].title}
+                description={words.goals[goal].text}
                 leading={
                   <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-inset text-secondary-text group-has-checked:bg-card">
                     <Icon aria-hidden="true" className="size-[18px]" />

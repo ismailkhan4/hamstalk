@@ -14,20 +14,25 @@ type Props = {
   searchParams: Promise<{
     stage?: string
     start?: string
+    course?: string
+    story?: string
     stash?: string
     league?: string
   }>
 }
 
 /**
- * Development only: Home for a sample learner. `?stage=new|unit2|done`, and
+ * Development only: Home for a sample learner. `?stage=new|unit2|done&course=fr&story=hospital`, and
  * `&stash=fresh|busy|low|empty` for the nuts, Akku and plan, and `&league=mid|top|…` for the
  * league card.
  */
 export default async function DevHomePage({ searchParams }: Props) {
   if (!devPreviewsEnabled) notFound()
   const params = await searchParams
-  const learner = sampleLearner(params.start)
+  const learner = sampleLearner(params.start, {
+    courseId: params.course,
+    storyId: params.story,
+  })
   const { progress, completedStandups } = sampleProgress(params.stage)
   const economy = { ...sampleEconomy(params.stash), nuts: 1245 }
   return (
@@ -48,6 +53,7 @@ export default async function DevHomePage({ searchParams }: Props) {
           firstName={learner.firstName}
           email={learner.email}
           preferences={learner.preferences}
+          track={learner.track}
           progress={progress}
           completedStandups={completedStandups}
           economy={economy}

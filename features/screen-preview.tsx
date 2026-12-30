@@ -1,6 +1,7 @@
 "use client"
 
-import { getUnit } from "@/content/courses/de/curriculum"
+import { getUnit } from "@/content/courses/catalogue"
+import { DEFAULT_TRACK } from "@/content/courses/tracks"
 import type { LessonProgress } from "@/features/path/model"
 
 import {
@@ -43,6 +44,7 @@ export function ScreensPreview({ view }: { view: ScreensView }) {
     case "practice":
       return (
         <PracticeView
+          track={DEFAULT_TRACK}
           {...identity}
           counts={counts}
           overview={{
@@ -57,6 +59,7 @@ export function ScreensPreview({ view }: { view: ScreensView }) {
     case "practice-empty":
       return (
         <PracticeView
+          track={DEFAULT_TRACK}
           {...identity}
           counts={empty}
           overview={{ due: [], needsPractice: 0, total: 0, nextDue: null }}
@@ -77,8 +80,9 @@ export function ScreensPreview({ view }: { view: ScreensView }) {
         <SearchView
           {...identity}
           counts={counts}
+          language="German"
           query={query}
-          results={searchAll(query, samplePhrases)}
+          results={searchAll(DEFAULT_TRACK, query, samplePhrases)}
         />
       )
     }
@@ -88,6 +92,7 @@ export function ScreensPreview({ view }: { view: ScreensView }) {
           {...identity}
           counts={counts}
           items={buildNotifications({
+            track: DEFAULT_TRACK,
             dueWords: 6,
             startLevel: "beginner",
             progress: unitDone,
@@ -100,6 +105,7 @@ export function ScreensPreview({ view }: { view: ScreensView }) {
     case "progress":
       return (
         <ProgressView
+          track={DEFAULT_TRACK}
           {...identity}
           counts={counts}
           startLevel="beginner"
@@ -122,6 +128,7 @@ export function ScreensPreview({ view }: { view: ScreensView }) {
     case "progress-new":
       return (
         <ProgressView
+          track={DEFAULT_TRACK}
           {...identity}
           counts={empty}
           startLevel="beginner"

@@ -6,7 +6,7 @@ import { useState, useTransition } from "react"
 
 import { Alert } from "@/components/feedback/alert"
 import { Button } from "@/components/ui/button"
-import { ACTIVE_COURSE, TARGET_LANG } from "@/content/courses"
+import { useCourse } from "@/content/courses/context"
 import { playFeedback } from "@/features/celebrations/feedback"
 import { Mascot } from "@/features/celebrations/mascot"
 import { MASCOT_NAME } from "@/features/celebrations/mascot-name"
@@ -43,6 +43,7 @@ export function ShopView({
   economy: Economy
   buy: (item: ShopItemId) => Promise<BuyResult>
 }) {
+  const course = useCourse()
   const now = useNow()
   const { akku, nextBarAt } = akkuAt(economy, now)
   const boostLeft = economy.boostUntil
@@ -82,7 +83,7 @@ export function ShopView({
         <Mascot mood="happy" size={88} />
         <div className="min-w-0">
           <h1 className="font-display text-h1 leading-tight font-semibold">
-            <span lang={TARGET_LANG}>{ACTIVE_COURSE.phrases.stash}</span>
+            <span lang={course.lang}>{course.phrases.stash}</span>
           </h1>
           <p className="font-semibold text-secondary-text">
             {MASCOT_NAME}’s store cupboard. Quests and pins fill it; spend nuts
@@ -104,8 +105,8 @@ export function ShopView({
         <AkkuMeter akku={akku} size="lg" />
         <div className="min-w-0 flex-1">
           <h2 id="akku-title" className="font-display text-xl font-semibold">
-            <span lang={TARGET_LANG}>{ACTIVE_COURSE.phrases.akku}</span>: {akku}{" "}
-            of {AKKU_MAX} bars
+            <span lang={course.lang}>{course.phrases.akku}</span>: {akku} of{" "}
+            {AKKU_MAX} bars
           </h2>
           <p className="text-sm font-semibold text-muted-foreground">
             {nextBarAt

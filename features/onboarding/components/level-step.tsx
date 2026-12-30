@@ -3,9 +3,13 @@ import Link from "next/link"
 
 import { ChoiceRow } from "@/components/forms/choice-row"
 import { TargetText } from "@/components/learning/target-text"
+import type { Track } from "@/content/courses/tracks"
+import { hasPlacement } from "@/features/placement/questions"
 import { cn } from "@/lib/utils"
 
-import { LEVELS, levelOptions, type StartLevel } from "../options"
+import { LEVELS, type StartLevel } from "../options"
+import { levelNote } from "../plan"
+import { useLearningWords } from "../use-learning-words"
 import { StepHeading } from "./step-heading"
 
 const codeStyles: Record<StartLevel, string> = {
@@ -16,22 +20,20 @@ const codeStyles: Record<StartLevel, string> = {
   b2: "bg-level-b2-subtle text-level-b2",
 }
 
-const notes: Record<StartLevel, string> = {
-  beginner:
-    "Great place to start. Your first lesson begins with greetings and one sentence you’ll use all the time:",
-  a1: "You’ll start at Unit 3 with names, jobs and countries. Units 1 and 2 stay open for a quick review.",
-  a2: "A2 starts with talking about yesterday and team messages. Its lessons are planned; you can preview the path.",
-  b1: "B1 starts with explaining problems and giving reasons. Its lessons are planned; you can preview the path.",
-  b2: "B2 is about meetings, decisions and nuance. Its lessons are planned; you can preview the path.",
-}
-
 type LevelStepProps = {
+  track: Track
   value: StartLevel | null
   firstName: string
   onChange: (level: StartLevel) => void
 }
 
-export function LevelStep({ value, firstName, onChange }: LevelStepProps) {
+export function LevelStep({
+  track,
+  value,
+  firstName,
+  onChange,
+}: LevelStepProps) {
+  const words = useLearningWords()
   return (
     <>
       <StepHeading
@@ -39,7 +41,7 @@ export function LevelStep({ value, firstName, onChange }: LevelStepProps) {
         lede="Choose what sounds most like you today. There’s no wrong answer."
       />
       <fieldset className="mt-8">
-        <legend className="sr-only">Your German today</legend>
+        <legend className="sr-only">Your {track.course.language} today</legend>
         <div className="relative flex flex-col gap-3 pl-7">
           <span
             aria-hidden="true"
@@ -60,8 +62,8 @@ export function LevelStep({ value, firstName, onChange }: LevelStepProps) {
                 value={level}
                 checked={value === level}
                 onChange={() => onChange(level)}
-                title={levelOptions[level].title}
-                description={levelOptions[level].text}
+                title={words.levels[level].title}
+                description={words.levels[level].text}
                 leading={
                   <span
                     className={cn(
@@ -69,7 +71,7 @@ export function LevelStep({ value, firstName, onChange }: LevelStepProps) {
                       codeStyles[level]
                     )}
                   >
-                    {levelOptions[level].code}
+                    {words.levels[level].code}
                   </span>
                 }
               />
@@ -87,8 +89,8 @@ export function LevelStep({ value, firstName, onChange }: LevelStepProps) {
             className="mt-0.5 size-[18px] shrink-0 text-primary-text"
           />
           <span>
-            {notes[value]}
-            {value === "beginner" && (
+            {levelNote(track, value)}
+            {value === "beginner" && track.course.id === "de" && (
               <>
                 {" "}
                 <TargetText className="text-[1.0625rem]">
@@ -105,19 +107,21 @@ export function LevelStep({ value, firstName, onChange }: LevelStepProps) {
           This is a starting point, not a test or an official CEFR rating. If
           lessons feel too easy or too hard, you can change it any time.
         </li>
-        <li className="flex gap-2.5">
-          <Compass aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-          <span>
-            Not sure?{" "}
-            <Link
-              href="/placement"
-              className="font-semibold text-primary-text underline underline-offset-[3px]"
-            >
-              Take the optional 6-minute placement check
-            </Link>{" "}
-            and we’ll suggest a starting point.
-          </span>
-        </li>
+        {hasPlacement(track.course) && (
+          <li className="flex gap-2.5">
+            <Compass aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+            <span>
+              Not sure?{" "}
+              <Link
+                href="/placement"
+                className="font-semibold text-primary-text underline underline-offset-[3px]"
+              >
+                Take the optional 6-minute placement check
+              </Link>{" "}
+              and we’ll suggest a starting point.
+            </span>
+          </li>
+        )}
       </ul>
     </>
   )

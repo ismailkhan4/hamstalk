@@ -1,5 +1,6 @@
 "use client"
 
+import { useCourse } from "@/content/courses/context"
 import { Check, Share2 } from "lucide-react"
 import { useState } from "react"
 
@@ -16,6 +17,7 @@ export function ShareProfile({
   handle: string
   variant?: "outline" | "secondary"
 }) {
+  const { language } = useCourse()
   const [copied, setCopied] = useState(false)
 
   async function share() {
@@ -23,7 +25,7 @@ export function ShareProfile({
     if (navigator.share) {
       try {
         await navigator.share({
-          title: "Learn German with me on Hamstalk",
+          title: `Learn ${language} with me on Hamstalk`,
           url,
         })
         return

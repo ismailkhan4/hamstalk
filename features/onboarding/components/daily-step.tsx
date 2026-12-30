@@ -1,3 +1,4 @@
+import { useCourse } from "@/content/courses/context"
 import { Check, Info } from "lucide-react"
 
 import { goalXpFor } from "@/features/streaks/model"
@@ -29,10 +30,11 @@ export function DailyStep({
   onMinutes,
   onReminder,
 }: DailyStepProps) {
+  const { language } = useCourse()
   return (
     <>
       <StepHeading
-        title="Let’s make German part of your day."
+        title={`Let’s make ${language} part of your day.`}
         lede="Pick a daily goal you can keep on a busy day. Small and steady works better than long and rare."
       />
       <fieldset className="mt-8">

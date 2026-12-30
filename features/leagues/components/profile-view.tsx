@@ -1,12 +1,12 @@
 import { Flame, Lock, TramFront, Zap } from "lucide-react"
 
-import { TARGET_LANG } from "@/content/courses"
 import { initialsFor } from "@/components/learning/team-badge"
 import { Lanyard } from "@/features/economy/components/lanyard"
 
 import type { ProfileInput, ProfileSaveResult } from "../actions"
-import { divisionName, type Profile } from "../model"
+import type { Profile } from "../model"
 import { DivisionCrest } from "./division-crest"
+import { DivisionName } from "./division-name"
 import { ProfileForm } from "./profile-form"
 
 const joined = (iso: string) =>
@@ -85,8 +85,8 @@ export function ProfileView({
         </div>
         <span className="flex items-center gap-2 rounded-2xl bg-background-subtle px-3 py-2">
           <DivisionCrest division={profile.division} size={32} />
-          <span lang={TARGET_LANG} className="font-extrabold">
-            {divisionName(profile.division)}
+          <span className="font-extrabold">
+            <DivisionName division={profile.division} />
           </span>
         </span>
       </header>

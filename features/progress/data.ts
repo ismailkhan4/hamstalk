@@ -2,6 +2,7 @@ import "server-only"
 
 import { z } from "zod"
 
+import { inCourse } from "@/features/learner/in-course"
 import { isMissingTable } from "@/features/onboarding/data"
 import type { createClient } from "@/lib/supabase/server"
 
@@ -33,7 +34,8 @@ const lessonRows = z.array(
 
 /** Counts taken from the learner's own rows. Row-level security limits every query to them. */
 export async function loadProgressFacts(
-  supabase: Supabase
+  supabase: Supabase,
+  courseId: string
 ): Promise<ProgressFacts> {
   const head = { count: "exact" as const, head: true }
   const [lessons, weak, medium, strong, learned, standups] = await Promise.all([
@@ -42,10 +44,23 @@ export async function loadProgressFacts(
       .select("xp, completed_at")
       .eq("status", "completed")
       .order("completed_at", { ascending: false }),
-    supabase.from("review_items").select("id", head).eq("strength", 1),
-    supabase.from("review_items").select("id", head).eq("strength", 2),
-    supabase.from("review_items").select("id", head).eq("strength", 3),
-    supabase.from("mistakes").select("id", head).not("learned_at", "is", null),
+    inCourse(supabase.from("review_items").select("id", head), courseId).eq(
+      "strength",
+      1
+    ),
+    inCourse(supabase.from("review_items").select("id", head), courseId).eq(
+      "strength",
+      2
+    ),
+    inCourse(supabase.from("review_items").select("id", head), courseId).eq(
+      "strength",
+      3
+    ),
+    inCourse(supabase.from("mistakes").select("id", head), courseId).not(
+      "learned_at",
+      "is",
+      null
+    ),
     supabase.from("standup_completions").select("unit_id", head),
   ])
   const days = await supabase.from("daily_activity").select("xp")

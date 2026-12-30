@@ -20,7 +20,7 @@ import { SettingsScreen } from "./settings-screen"
 
 type Props = Pick<
   React.ComponentProps<typeof SettingsScreen>,
-  "shell" | "preferences"
+  "shell" | "preferences" | "choices"
 > & { reminderSetup: ReminderSetup }
 
 export function SettingsClient({ reminderSetup, ...props }: Props) {

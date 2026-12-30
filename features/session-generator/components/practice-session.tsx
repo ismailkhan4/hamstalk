@@ -3,7 +3,7 @@ import Link from "next/link"
 
 import { EmptyState } from "@/components/feedback/empty-state"
 import { buttonVariants } from "@/components/ui/button-variants"
-import { getUnit } from "@/content/courses/de/curriculum"
+import { getUnit } from "@/content/courses/catalogue"
 import { buyAction, drainAkkuAction } from "@/features/economy/actions"
 import { loadEconomy } from "@/features/economy/data"
 import { loadLearner } from "@/features/learner/load-learner"
@@ -58,7 +58,14 @@ export async function PracticeSession({
   if (learner === "database-not-ready") return <DatabaseNotReady />
   const supabase = await createClient()
   const [session, economy] = await Promise.all([
-    startPractice(supabase, learner.user.id, kind, learner.progress, unitId),
+    startPractice(
+      supabase,
+      learner.user.id,
+      kind,
+      learner.track,
+      learner.progress,
+      unitId
+    ),
     kind === "express" ? loadEconomy() : null,
   ])
 
@@ -91,6 +98,7 @@ export async function PracticeSession({
   return (
     <LessonRunner
       lesson={session.lesson}
+      course={learner.track.course}
       kicker={
         kind === "express"
           ? `Unit ${unit?.number} · Express`

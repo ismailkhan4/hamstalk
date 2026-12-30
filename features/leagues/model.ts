@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-import { ACTIVE_COURSE, mainStory } from "@/content/courses"
+import { DEFAULT_COURSE, mainStory, type Course } from "@/content/courses"
 
 /**
  * The weekly league: ten divisions, a table per week, promotion and relegation. leagues.sql decides
@@ -76,12 +76,14 @@ export const myProfileSchema = z.object({
 
 export type MyProfile = z.infer<typeof myProfileSchema>
 
-export function divisionName(division: number) {
-  return ACTIVE_COURSE.phrases.divisions[division - 1] ?? `Division ${division}`
+/** Tables mix learners of every language, so a division is a number that each course names. */
+export function divisionName(course: Course, division: number) {
+  return course.phrases.divisions[division - 1] ?? `Division ${division}`
 }
 
+/** Pacers come from leagues.sql, which only knows the first course's characters. */
 export function pacerOf(id: string | null) {
-  return mainStory(ACTIVE_COURSE).cast.find((pacer) => pacer.id === id) ?? null
+  return mainStory(DEFAULT_COURSE).cast.find((pacer) => pacer.id === id) ?? null
 }
 
 /** Which zone a rank is in, for a table of `size`. */

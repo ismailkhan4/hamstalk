@@ -1,11 +1,6 @@
-import { isLessonAvailable } from "@/content/courses/de/availability"
-import {
-  getLevel,
-  levels,
-  type CefrLevel,
-  type LessonMeta,
-  type Unit,
-} from "@/content/courses/de/curriculum"
+import { isLessonAvailable } from "@/content/courses/catalogue"
+import { levelOf, type Track } from "@/content/courses/tracks"
+import type { CefrLevel, LessonMeta, Unit } from "@/content/courses/map"
 import type { StartLevel } from "@/features/onboarding/options"
 
 export type LessonProgress = {
@@ -29,15 +24,22 @@ export type LessonStatus =
   "completed" | "in_progress" | "up_next" | "open" | "locked" | "planned"
 
 /** Placement and onboarding set the starting unit; A2 to B2 start in a preview with Unit 1 open. */
-export function startUnitNumber(level: StartLevel | null) {
-  return level === "a1" ? 3 : 1
+export function startUnitNumber(track: Track, level: StartLevel | null) {
+  return level === "a1" && a1Units(track).some((unit) => unit.number === 3)
+    ? 3
+    : 1
 }
 
-export function homeLevel(level: StartLevel | null): CefrLevel {
-  if (level === "a2") return "A2"
-  if (level === "b1") return "B1"
-  if (level === "b2") return "B2"
-  return "A1"
+/** The level the learner's path opens at. A story that doesn't reach it yet starts at A1. */
+export function homeLevel(track: Track, level: StartLevel | null): CefrLevel {
+  const wanted =
+    level === "a2" ? "A2" : level === "b1" ? "B1" : level === "b2" ? "B2" : "A1"
+  return levelOf(track, wanted) ? wanted : "A1"
+}
+
+/** The units that have lessons: only A1 is taught so far. */
+export function a1Units(track: Track) {
+  return levelOf(track, "A1")?.units ?? []
 }
 
 function byId(progress: LessonProgress[]) {
@@ -67,12 +69,13 @@ function unitStarted(unit: Unit, progress: Map<string, LessonProgress>) {
 
 /** The A1 unit the learner is working on: the first unfinished one from their starting unit. */
 export function currentUnitNumber(
+  track: Track,
   level: StartLevel | null,
   progress: LessonProgress[]
 ) {
   const done = byId(progress)
-  const units = getLevel("A1").units
-  const start = startUnitNumber(level)
+  const units = a1Units(track)
+  const start = startUnitNumber(track, level)
   const current = units.find(
     (unit) => unit.number >= start && !unitCompleted(unit, done)
   )
@@ -80,6 +83,7 @@ export function currentUnitNumber(
 }
 
 export function unitStatus(
+  track: Track,
   unit: Unit,
   level: StartLevel | null,
   progress: LessonProgress[]
@@ -88,14 +92,15 @@ export function unitStatus(
   const done = byId(progress)
   if (unitCompleted(unit, done)) return "completed"
   if (unitStarted(unit, done)) return "in_progress"
-  const current = currentUnitNumber(level, progress)
+  const current = currentUnitNumber(track, level, progress)
   if (unit.number === current) return "up_next"
   if (unit.number === current + 1) return "available"
-  if (unit.number < startUnitNumber(level)) return "review"
+  if (unit.number < startUnitNumber(track, level)) return "review"
   return "locked"
 }
 
 export function lessonStatus(
+  track: Track,
   lesson: LessonMeta,
   unit: Unit,
   level: StartLevel | null,
@@ -105,9 +110,9 @@ export function lessonStatus(
   if (entry?.status === "completed") return "completed"
   if (entry?.status === "in_progress") return "in_progress"
   if (!isLessonAvailable(lesson.id)) return "planned"
-  const status = unitStatus(unit, level, progress)
+  const status = unitStatus(track, unit, level, progress)
   if (status === "locked" || status === "preview") return "locked"
-  const next = nextLesson(level, progress)
+  const next = nextLesson(track, level, progress)
   if (next?.lesson.id === lesson.id) return "up_next"
   // Within a unit, lessons open in order; a review opens after the last lesson.
   const index = unit.lessons.indexOf(lesson)
@@ -130,11 +135,12 @@ export type NextLesson = {
  * honestly that the next mission is being built.
  */
 export function nextLesson(
+  track: Track,
   level: StartLevel | null,
   progress: LessonProgress[]
 ): NextLesson | null {
   const done = byId(progress)
-  const units = getLevel("A1").units
+  const units = a1Units(track)
 
   for (const unit of units) {
     for (const [index, lesson] of unit.lessons.entries()) {
@@ -144,7 +150,7 @@ export function nextLesson(
     }
   }
 
-  const start = startUnitNumber(level)
+  const start = startUnitNumber(track, level)
   for (const unit of units) {
     if (unit.number < start) continue
     for (const [index, lesson] of unit.lessons.entries()) {
@@ -156,12 +162,13 @@ export function nextLesson(
 }
 
 export function completedUnitCount(
+  track: Track,
   level: CefrLevel,
   progress: LessonProgress[]
 ) {
   const done = byId(progress)
-  return getLevel(level).units.filter((unit) => unitCompleted(unit, done))
-    .length
+  const units = levelOf(track, level)?.units ?? []
+  return units.filter((unit) => unitCompleted(unit, done)).length
 }
 
 export function completedLessonCount(unit: Unit, progress: LessonProgress[]) {
@@ -170,5 +177,3 @@ export function completedLessonCount(unit: Unit, progress: LessonProgress[]) {
     (lesson) => done.get(lesson.id)?.status === "completed"
   ).length
 }
-
-export { levels }

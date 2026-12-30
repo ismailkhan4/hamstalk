@@ -1,6 +1,6 @@
 "use client"
 
-import { getLesson } from "@/content/courses/de/lessons/registry"
+import { getLesson } from "@/content/courses/catalogue"
 import { LessonComplete } from "@/features/lessons/components/lesson-complete"
 import { rewardsSchema, type Rewards } from "@/features/rewards/payload"
 import {

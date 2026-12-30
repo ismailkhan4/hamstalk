@@ -5,8 +5,9 @@ import { notFound } from "next/navigation"
 
 import { EmptyState } from "@/components/feedback/empty-state"
 import { buttonVariants } from "@/components/ui/button-variants"
-import { ACTIVE_COURSE, castOf } from "@/content/courses"
-import { getUnit } from "@/content/courses/de/curriculum"
+import { castOf, courseOf } from "@/content/courses"
+import { getUnit } from "@/content/courses/catalogue"
+import { hasUnit } from "@/content/courses/tracks"
 import { getRoleplay } from "@/content/courses/de/roleplays"
 import { loadLearner } from "@/features/learner/load-learner"
 import { DatabaseNotReady } from "@/features/onboarding/database-not-ready"
@@ -55,6 +56,7 @@ export default async function RoleplayPage({ params }: Props) {
   const learner = await loadLearner(`/team/roleplay/${id}`)
   if (learner === "database-not-ready") return <DatabaseNotReady />
 
+  if (!hasUnit(learner.track, roleplay.unlockUnit)) notFound()
   const unit = getUnit(roleplay.unlockUnit)
   if (!unit || !isUnitCompleted(unit, learner.progress))
     return (
@@ -89,7 +91,9 @@ export default async function RoleplayPage({ params }: Props) {
       />
     )
 
-  const pacer = castOf(ACTIVE_COURSE).find((p) => p.id === roleplay.character)
+  const pacer = castOf(courseOf(roleplay.unlockUnit)).find(
+    (p) => p.id === roleplay.character
+  )
   return (
     <RoleplayChat
       roleplay={roleplay}

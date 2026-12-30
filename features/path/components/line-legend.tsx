@@ -1,13 +1,21 @@
 import { Check, Construction, Flag, Users } from "lucide-react"
 
-import { ACTIVE_COURSE, TARGET_LANG } from "@/content/courses"
-import type { CefrLevel } from "@/content/courses/de/curriculum"
+import type { Course } from "@/content/courses"
+import type { CefrLevel } from "@/content/courses/map"
 import { Mascot } from "@/features/celebrations/mascot"
 
 import { LINE_COLOR } from "./transit-line"
 
 /** How to read the line map, like the key in the corner of a station's network plan. */
-export function LineLegend({ level }: { level: CefrLevel }) {
+export function LineLegend({
+  level,
+  course,
+  standups,
+}: {
+  level: CefrLevel
+  course: Course
+  standups: boolean
+}) {
   const line = LINE_COLOR[level]
   const row = "flex items-center gap-3"
   const icon = "grid w-10 shrink-0 place-items-center"
@@ -43,8 +51,8 @@ export function LineLegend({ level }: { level: CefrLevel }) {
             <Mascot mood="happy" size={34} />
           </span>
           <span>
-            <span lang={TARGET_LANG}>{ACTIVE_COURSE.phrases.youAreHere}</span>:
-            your next lesson
+            <span lang={course.lang}>{course.phrases.youAreHere}</span>: your
+            next lesson
           </span>
         </li>
         <li className={row}>
@@ -53,23 +61,23 @@ export function LineLegend({ level }: { level: CefrLevel }) {
           </span>
           Interchange: the unit review
         </li>
-        <li className={row}>
-          <span className={icon} aria-hidden="true">
-            <span className="grid size-8 place-items-center rounded-lg border-4 border-(--line) bg-card">
-              <Users className="size-4" strokeWidth={2.6} />
+        {standups && (
+          <li className={row}>
+            <span className={icon} aria-hidden="true">
+              <span className="grid size-8 place-items-center rounded-lg border-4 border-(--line) bg-card">
+                <Users className="size-4" strokeWidth={2.6} />
+              </span>
             </span>
-          </span>
-          Team standup at the end of a unit
-        </li>
+            Team standup at the end of a unit
+          </li>
+        )}
         <li className={row}>
           <span className={icon} aria-hidden="true">
             <Construction className="size-5 text-reward-text" />
           </span>
           <span>
-            <span lang={TARGET_LANG}>
-              {ACTIVE_COURSE.phrases.underConstruction}
-            </span>
-            : lessons still being built
+            <span lang={course.lang}>{course.phrases.underConstruction}</span>:
+            lessons still being built
           </span>
         </li>
         <li className={row}>
@@ -79,8 +87,8 @@ export function LineLegend({ level }: { level: CefrLevel }) {
             </span>
           </span>
           <span>
-            <span lang={TARGET_LANG}>{ACTIVE_COURSE.phrases.terminus}</span>:
-            the level checkpoint
+            <span lang={course.lang}>{course.phrases.terminus}</span>: the level
+            checkpoint
           </span>
         </li>
       </ul>

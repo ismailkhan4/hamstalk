@@ -9,7 +9,7 @@ import {
   match,
   mc,
 } from "../engine/fixtures"
-import { getLesson } from "@/content/courses/de/lessons/registry"
+import { getLesson } from "@/content/courses/catalogue"
 import { sampleLessons } from "@/content/courses/samples"
 
 import {

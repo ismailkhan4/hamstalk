@@ -1,6 +1,7 @@
 "use client"
 
-import { getUnit } from "@/content/courses/de/curriculum"
+import { getUnit } from "@/content/courses/catalogue"
+import { DEFAULT_TRACK } from "@/content/courses/tracks"
 import { getStandup } from "@/content/courses/de/standup"
 import type { LessonProgress } from "@/features/path/model"
 
@@ -58,6 +59,7 @@ export function TeamPreview({ view }: { view: TeamPreviewView }) {
   return (
     <TeamView
       {...shell}
+      track={DEFAULT_TRACK}
       startedAt="2026-10-12T08:00:00Z"
       progress={view === "locked" ? [] : finishedUnit}
       completedStandups={view === "done" ? ["a1-u3"] : []}

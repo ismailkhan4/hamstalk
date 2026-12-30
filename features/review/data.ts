@@ -2,6 +2,7 @@ import "server-only"
 
 import { z } from "zod"
 
+import { inCourse } from "@/features/learner/in-course"
 import { isMissingTable } from "@/features/onboarding/data"
 import type { createClient } from "@/lib/supabase/server"
 
@@ -101,11 +102,14 @@ function toCard(row: z.infer<typeof rowSchema>, now: Date): ReviewCard {
 }
 
 /** Due words, with FSRS memory when it exists. */
-async function selectDue(supabase: Supabase, now: Date, limit: number) {
+async function selectDue(
+  supabase: Supabase,
+  courseId: string,
+  now: Date,
+  limit: number
+) {
   const query = (columns: string) =>
-    supabase
-      .from("review_items")
-      .select(columns)
+    inCourse(supabase.from("review_items").select(columns), courseId)
       .lte("due_at", now.toISOString())
       .order("due_at", { ascending: true })
       .limit(limit)
@@ -118,9 +122,10 @@ export const SESSION_SIZE = 12
 /** Words due now, oldest first. A session is capped so it stays a few minutes long. */
 export async function loadDueCards(
   supabase: Supabase,
+  courseId: string,
   now = new Date()
 ): Promise<ReviewCard[]> {
-  const { data, error } = await selectDue(supabase, now, SESSION_SIZE)
+  const { data, error } = await selectDue(supabase, courseId, now, SESSION_SIZE)
   if (isMissingTable(error)) return []
   if (error)
     throw new Error(`Could not load the review (${error.code ?? "unknown"})`)
@@ -135,16 +140,20 @@ export type NotebookCounts = { phrases: number; mistakes: number; due: number }
 /** The numbers beside "Phrasebook", "Mistakes" and "Review" in the navigation. */
 export async function loadNotebookCounts(
   supabase: Supabase,
+  courseId: string,
   now = new Date()
 ): Promise<NotebookCounts> {
   const head = { count: "exact" as const, head: true }
   const [phrases, mistakes, due] = await Promise.all([
-    supabase.from("saved_phrases").select("id", head),
-    supabase.from("mistakes").select("id", head).is("learned_at", null),
-    supabase
-      .from("review_items")
-      .select("id", head)
-      .lte("due_at", now.toISOString()),
+    inCourse(supabase.from("saved_phrases").select("id", head), courseId),
+    inCourse(supabase.from("mistakes").select("id", head), courseId).is(
+      "learned_at",
+      null
+    ),
+    inCourse(supabase.from("review_items").select("id", head), courseId).lte(
+      "due_at",
+      now.toISOString()
+    ),
   ])
   for (const result of [phrases, mistakes, due]) {
     if (isMissingTable(result.error)) return { phrases: 0, mistakes: 0, due: 0 }
@@ -169,20 +178,17 @@ export type ReviewOverview = {
 
 export async function loadReviewOverview(
   supabase: Supabase,
+  courseId: string,
   now = new Date()
 ): Promise<ReviewOverview> {
   const head = { count: "exact" as const, head: true }
   const [due, total, weak, next] = await Promise.all([
-    selectDue(supabase, now, 50),
-    supabase.from("review_items").select("id", head),
-    supabase
-      .from("review_items")
-      .select("id", head)
+    selectDue(supabase, courseId, now, 50),
+    inCourse(supabase.from("review_items").select("id", head), courseId),
+    inCourse(supabase.from("review_items").select("id", head), courseId)
       .eq("strength", 1)
       .gt("review_count", 0),
-    supabase
-      .from("review_items")
-      .select("due_at")
+    inCourse(supabase.from("review_items").select("due_at"), courseId)
       .gt("due_at", now.toISOString())
       .order("due_at", { ascending: true })
       .limit(1),

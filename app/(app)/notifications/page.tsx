@@ -24,6 +24,7 @@ export default async function NotificationsPage() {
       email={learner.user.email}
       counts={learner.counts}
       items={buildNotifications({
+        track: learner.track,
         dueWords: learner.counts.due,
         startLevel: learner.preferences.startLevel,
         progress: learner.progress,

@@ -1,14 +1,15 @@
 import { Check, Info, Route } from "lucide-react"
 import Link from "next/link"
 
-import { ACTIVE_COURSE, TARGET_LANG } from "@/content/courses"
+import type { Course } from "@/content/courses"
 import { Avatar } from "@/components/learning/avatar"
 import { TargetText } from "@/components/learning/target-text"
 import { buttonVariants } from "@/components/ui/button-variants"
-import type { Unit } from "@/content/courses/de/curriculum"
+import type { Unit } from "@/content/courses/map"
 
 type UnitCompleteProps = {
   unit: Unit
+  course: Course
   xp: number
   phrases: number
   /** The next unit on the path, shown as planned until its lessons exist. */
@@ -18,6 +19,7 @@ type UnitCompleteProps = {
 
 export function UnitComplete({
   unit,
+  course,
   xp,
   phrases,
   nextUnit,
@@ -41,10 +43,10 @@ export function UnitComplete({
           <i className="absolute -top-1 -right-1 size-3.5 rounded-full bg-spark" />
         </span>
         <h1
-          lang={TARGET_LANG}
+          lang={course.lang}
           className="mt-6 font-voice text-[clamp(40px,6vw,60px)] leading-tight"
         >
-          {ACTIVE_COURSE.phrases.unitDone.replace("%U", String(unit.number))}
+          {course.phrases.unitDone.replace("%U", String(unit.number))}
         </h1>
         <p className="mt-1 text-lg text-secondary-text">
           Unit {unit.number} complete: {unit.title}
@@ -127,7 +129,7 @@ export function UnitComplete({
                   : `Lesson ${i + 1}`}
               </span>
               <span
-                lang={lesson.titleInTarget ? TARGET_LANG : undefined}
+                lang={lesson.titleInTarget ? course.lang : undefined}
                 className={
                   lesson.titleInTarget
                     ? "min-w-0 flex-1 font-voice text-lg"

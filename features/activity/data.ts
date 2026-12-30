@@ -2,8 +2,8 @@ import "server-only"
 
 import { z } from "zod"
 
-import { findLesson } from "@/content/courses/de/curriculum"
-import { getLesson } from "@/content/courses/de/lessons/registry"
+import { findLesson, getLesson } from "@/content/courses/catalogue"
+import { inCourse } from "@/features/learner/in-course"
 import { isMissingTable } from "@/features/onboarding/data"
 import type { createClient } from "@/lib/supabase/server"
 
@@ -23,11 +23,17 @@ const rowSchema = z.object({
 
 /** Lessons the learner started or finished, newest first. */
 export async function loadActivity(
-  supabase: Supabase
+  supabase: Supabase,
+  courseId: string
 ): Promise<ActivityEntry[]> {
-  const { data, error } = await supabase
-    .from("lesson_progress")
-    .select("lesson_id, status, step, xp, started_at, completed_at, updated_at")
+  const { data, error } = await inCourse(
+    supabase
+      .from("lesson_progress")
+      .select(
+        "lesson_id, status, step, xp, started_at, completed_at, updated_at"
+      ),
+    courseId
+  )
     .order("updated_at", { ascending: false })
     .limit(60)
   if (isMissingTable(error)) return []
