@@ -5,7 +5,7 @@ const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"])
 
 /**
  * The origin set in NEXT_PUBLIC_SITE_URL, or null when it's missing or can't be right. A deployed
- * site is never on localhost: that value was once copied into Vercel from .env.example, and every
+ * site is never on localhost: that value was once copied into the hosting settings from .env.example, and every
  * canonical link and sitemap entry pointed at the reader's own computer.
  */
 export function configuredOrigin(): string | null {

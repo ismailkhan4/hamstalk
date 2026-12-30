@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Hamstalk on Cloudflare Workers, built with OpenNext. See docs/cloudflare.md.
+  "name": "hamstalk",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "hamstalk" }],
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  // No routes yet: the domain moves only after the test address works.
+  // Secrets never go in this file. Names are listed in docs/cloudflare.md.
+}

@@ -86,6 +86,10 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: [
           ...securityHeaders,
+          // A test copy must never show up in search next to the real site.
+          ...(process.env.NEXT_PUBLIC_APP_ENV === "test"
+            ? [{ key: "X-Robots-Tag", value: "noindex, nofollow" }]
+            : []),
           ...(production
             ? [
                 {
@@ -112,7 +116,7 @@ const nextConfig: NextConfig = {
 
 // Uploads source maps on production builds so stack traces show the original code, then deletes
 // them so they never ship. Skipped silently when SENTRY_AUTH_TOKEN is unset. The release name comes
-// from the Vercel commit SHA.
+// from the git commit.
 export default withSentryConfig(nextConfig, {
   org: "heyismail",
   project: "klarlingo", // Sentry project slug: rename it in Sentry first, then here

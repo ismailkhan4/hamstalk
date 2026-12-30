@@ -112,8 +112,8 @@ export default function PrivacyPage() {
       <LegalSection title="Companies that process data for us">
         <ul>
           <li>
-            <strong>Vercel:</strong> hosting and technical logs, including IP
-            addresses.
+            <strong>Cloudflare:</strong> hosting and technical logs, including
+            IP addresses.
           </li>
           <li>
             <strong>Supabase:</strong> accounts, database and account emails.

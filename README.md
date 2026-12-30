@@ -259,7 +259,8 @@ bandit: 80% of the time the wording with the best rate of practice within two ho
 
 1. Generate push keys with `bunx web-push generate-vapid-keys`. Set `NEXT_PUBLIC_VAPID_PUBLIC_KEY`,
    `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT`, plus `SUPABASE_SECRET_KEY` (Project settings → API
-   keys) and a long random `CRON_SECRET`, in `.env.local` and in Vercel. Redeploy.
+   keys) and a long random `CRON_SECRET`, in `.env.local` and in the hosting
+   settings ([Cloudflare](docs/cloudflare.md)). Redeploy.
 2. In Supabase, enable the `pg_cron` and `pg_net` extensions (Database → Extensions).
 3. In the SQL editor, store the secret and schedule the job. Use your production URL:
 
@@ -271,7 +272,7 @@ bandit: 80% of the time the wording with the best rate of practice within two ho
      '*/15 * * * *',
      $$
      select net.http_post(
-       url := 'https://hamstalk.com/api/cron/reminders',
+       url := 'https://www.hamstalk.com/api/cron/reminders',
        headers := jsonb_build_object(
          'Content-Type', 'application/json',
          'Authorization', 'Bearer ' || (
